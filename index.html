@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一年的節日</title>
+<meta name="description" content="滑過一整年，看看每個節日在哪一天、大家都在做什麼。給國小四年級小朋友的節日時間軸。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--teal:#1f5a5c;--deep:#143f43;--paper:#fffaf0;--ink:#3b2620;--gold:#f4b93a;
+--font:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC","KaiTi","Noto Serif TC","Noto Serif CJK TC",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--teal);color:#fff3d8;font:19px/1.5 var(--font);overflow:hidden}
+button,a.btn{font:inherit;color:var(--ink);border:0;border-radius:14px;min-height:46px;padding:7px 16px;background:#f3e3c3;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.main,a.main{background:var(--gold);font-weight:700}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px}
+h1{font-size:28px;line-height:1.2;margin:0;flex:1 1 auto}
+header button,header a{background:var(--deep);color:#fff3d8;font-size:17px}
+#yr{display:flex;align-items:center;gap:6px}#yr b{font-size:22px;min-width:9.2em;text-align:center}
+#yr button{font-size:22px;padding:4px 16px}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+#cats button{flex:none;color:#fff;background:var(--deep);gap:8px;font-size:17px}
+#cats i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c)}
+#cats [aria-pressed=true]{background:var(--c)}#cats [aria-pressed=true] i{background:#fff;border-color:#fff}
+#scroll{overflow:auto;background:var(--paper);color:var(--ink);position:relative;cursor:grab;overscroll-behavior:contain}
+#scroll.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+#axis{position:relative;min-height:100%}
+.m{position:absolute;top:0;bottom:0;padding:8px 0 0 14px;font-size:30px;font-weight:700;line-height:1;color:#7a5b48}
+.m small{font-size:15px;font-weight:400;display:block;margin-top:4px}
+.m:nth-child(odd){background:#f8ecd2}
+.lane{position:absolute;left:0;right:0;height:calc(118px*var(--s));border-top:2px dashed #dcc79c}
+.lane>b{position:sticky;left:10px;display:inline-block;margin-top:4px;font-size:15px;line-height:1.3;color:#fff;background:var(--c);border-radius:8px;padding:1px 9px;z-index:2}
+.pin{position:absolute;z-index:3;top:calc(18px*var(--s));width:calc(84px*var(--s));padding:0;background:none;display:block;min-height:0;border-radius:10px;transition:left .9s ease-in-out;text-align:center;line-height:1.15;font-size:calc(16px*(var(--s)*.6 + .4))}
+.pin svg.p{width:calc(62px*var(--s));height:calc(62px*var(--s));border-radius:50%;border:4px solid var(--c);display:block;margin:0 auto 2px;background:#fff}
+.pin span{display:block;font-weight:700;white-space:nowrap}
+.pin em{font-style:normal;font-size:calc(14px*(var(--s)*.6 + .4));color:#6b4d3d;display:block;white-space:nowrap}
+.pin u{position:absolute;left:50%;top:calc(48px*var(--s));transform:translateX(-50%);background:var(--gold);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;border-radius:9px;padding:1px 9px;white-space:nowrap}
+.pin .k{position:absolute;right:calc(4px*var(--s));top:-2px;width:calc(25px*var(--s));height:calc(25px*var(--s))}
+.pin:hover svg.p{filter:brightness(1.06)}
+.dot{position:absolute;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--c);transition:left .9s ease-in-out}
+.band{position:absolute;top:-6px;height:10px;border-radius:5px;background:var(--c);opacity:.55}
+#today{position:absolute;top:0;bottom:0;border-left:3px solid #d8402f;z-index:1;pointer-events:none}#today span{position:absolute;top:56px;left:0;background:#d8402f;color:#fff;font-size:14px;padding:0 8px;border-radius:0 8px 8px 0;white-space:nowrap}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ink);color:#fff3d8;border-radius:20px;padding:6px 18px;font-size:17px;pointer-events:none;z-index:3;white-space:nowrap;transition:opacity .5s}
+.cover{position:fixed;inset:0;z-index:6;background:#143f43e6;display:grid;place-items:center;padding:14px;overflow:auto}
+#card .in{width:min(860px,100%);background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-top:10px solid var(--c)}
+#pic{display:flex;flex-direction:column}#pic svg{width:100%;flex:1 1 auto;aspect-ratio:24/17;display:block}
+#quip{background:var(--ink);color:#fff;font-size:clamp(21px,3.2vw,29px);font-weight:700;text-align:center;padding:10px 8px;line-height:1.3}
+#txt{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+#txt h2{margin:0;font-size:33px;line-height:1.15}#txt h2 small{font-size:18px;font-weight:400;margin-left:6px}
+#date{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1.35}
+#date button{flex:none;width:54px;height:54px;padding:3px;border-radius:50%;background:#f3e3c3}#date svg{width:100%}
+#rhyme{font-size:25px;font-weight:700;line-height:1.4;color:var(--c);margin:0}
+#fact{margin:0;background:#f8ecd2;border-radius:12px;padding:10px 14px;font-size:18px}#fact b{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.row>*{flex:1 1 auto}
+@media(max-width:680px){#card .in{grid-template-columns:minmax(0,1fr)}#txt{padding:12px 16px 16px}h1{font-size:23px}#yr{order:3;flex:1 1 auto}#yr b{font-size:17px;min-width:8.8em}#yr button{padding:4px 10px;min-width:44px}header a{order:4}header{padding:6px 10px;gap:6px 8px}header button,header a{padding:4px 12px;font-size:16px}}
+#fight{background:linear-gradient(90deg,#e8963a 50%,#26365f 50%)}
+#fight .in{width:min(900px,100%);display:grid;gap:12px}
+#fight svg{width:100%;max-height:52vh;display:block}
+#say{background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 20px;min-height:166px;display:flex;flex-direction:column}
+#say b{color:#a92b25}#say p{margin:2px 0 8px;font-size:25px;line-height:1.45;flex:1}
+.t{animation:bob .45s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
+#tell{z-index:8}#tell .in{background:var(--paper);color:var(--ink);border-radius:20px;width:min(560px,100%);padding:18px 20px}
+#tell svg{width:100%;display:block;border-radius:12px}#tell p{font-size:21px;margin:10px 0 14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:480px){h1{font-size:22px}#yr b{font-size:18px;min-width:8.6em}#yr button{padding:2px 12px}header{padding:4px 10px}header button,header a{min-height:44px;padding:2px 12px}#cats{padding-bottom:5px}#hint{bottom:4px;font-size:15px}#fight svg{max-height:40vh}#say{min-height:0;padding:8px 16px}#say p{font-size:21px}.cover{place-items:start center}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>一年的節日</h1><div id="yr"><button id="prev" aria-label="前一年">‹</button><b id="ylab" aria-live="polite"></b><button id="next" aria-label="後一年">›</button></div><button id="again">再看吵架</button><button id="mute"></button><a class="btn" href="new-year/index.html">去過年</a></header>
+  <div id="cats" role="group" aria-label="選要看的節日，可以疊在一起"></div>
+  <div id="scroll" tabindex="0" aria-label="節日時間軸，可以左右滑"><div id="axis"></div></div>
+</div>
+<div id="hint">用手指往左滑，看完一整年</div>
+<section id="card" class="cover" hidden role="dialog" aria-modal="true" aria-labelledby="c-n"><div class="in"><div id="pic"></div><div id="txt"><h2 id="c-n"></h2><div id="date"></div><p id="rhyme"></p><p id="fact"></p><div class="row" id="c-b"></div></div></div></section>
+<section id="tell" class="cover" hidden role="dialog" aria-modal="true"><div class="in"><div id="t-p"></div><p id="t-t"></p><div class="row"><button class="main" id="t-x">知道了</button></div></div></section>
+<section id="fight" class="cover" hidden role="dialog" aria-modal="true" aria-label="太陽公公和月亮婆婆"><div class="in"><svg id="f-a" viewBox="0 0 800 360"></svg><div id="say"><b id="f-w"></b><p id="f-t" aria-live="polite"></p><div class="row"><button id="f-s">跳過</button><button class="main" id="f-n">繼續</button></div></div></div></section>
+<script>
+/* 畫面：全部用程式畫的 SVG。座標是 800 x 640。 */
+const INK = '#3b2620';
+const SKIN = '#f2c79c';
+
+/* 人物：原點在兩腳中間。look 決定髮型，pose 決定手勢。 */
+function person(o) {
+  const { x, y, s = 1, id = '', top = '#4f7f86', bot = '#40505e', hair = 'short', hc = '#2f2320', pose = 'down', kid = false, glasses, apron, mole, old, laugh = true } = o;
+  const h = kid ? 0.78 : 1, by = -70 * h, ty = -172 * h, hy = ty - 34;
+  const arm = {
+    down: `M-34 ${ty + 24}Q-56 ${ty + 62} -46 ${ty + 98}M34 ${ty + 24}Q56 ${ty + 62} 46 ${ty + 98}`,
+    up: `M-34 ${ty + 24}Q-70 ${ty + 10} -66 ${ty - 34}M34 ${ty + 24}Q70 ${ty + 10} 66 ${ty - 34}`,
+    out: `M-34 ${ty + 24}Q-58 ${ty + 62} -46 ${ty + 98}M34 ${ty + 26}Q70 ${ty + 56} 92 ${ty + 36}`,
+    front: `M-34 ${ty + 24}Q-60 ${ty + 62} -14 ${ty + 74}M34 ${ty + 24}Q60 ${ty + 62} 14 ${ty + 74}`
+  }[pose];
+  const hand = { down: [-46, 98, 46, 98], up: [-66, -36, 66, -36], out: [-46, 98, 94, 35], front: [-12, 74, 12, 74] }[pose];
+  const hairs = {
+    short: `<path d="M-43 ${hy + 2}Q-48 ${hy - 48} 0 ${hy - 48}Q48 ${hy - 48} 43 ${hy + 2}Q30 ${hy - 22} 4 ${hy - 20}Q-24 ${hy - 18} -43 ${hy + 2}Z" fill="${hc}"/>`,
+    crew: `<path d="M-41 ${hy - 8}Q-40 ${hy - 46} 0 ${hy - 46}Q40 ${hy - 46} 41 ${hy - 8}Q0 ${hy - 34} -41 ${hy - 8}Z" fill="${hc}"/><path d="M6 ${hy - 44}q4 -20 18 -20q-8 8 -5 20z" fill="${hc}"/>`,
+    bob: `<path d="M-45 ${hy + 26}Q-56 ${hy - 50} 0 ${hy - 50}Q56 ${hy - 50} 45 ${hy + 26}L33 ${hy + 24}Q38 ${hy - 10} 28 ${hy - 16}L-28 ${hy - 16}Q-38 ${hy - 10} -33 ${hy + 24}Z" fill="${hc}"/>`,
+    tails: `<path d="M-43 ${hy + 2}Q-48 ${hy - 48} 0 ${hy - 48}Q48 ${hy - 48} 43 ${hy + 2}Q28 ${hy - 20} 0 ${hy - 24}Q-28 ${hy - 20} -43 ${hy + 2}Z" fill="${hc}"/><ellipse cx="-54" cy="${hy + 12}" rx="13" ry="24" fill="${hc}"/><ellipse cx="54" cy="${hy + 12}" rx="13" ry="24" fill="${hc}"/><circle cx="-47" cy="${hy - 8}" r="6" fill="#d8402f"/><circle cx="47" cy="${hy - 8}" r="6" fill="#d8402f"/>`,
+    bun: `<circle cx="0" cy="${hy - 50}" r="17" fill="${hc}"/><path d="M-43 ${hy + 2}Q-46 ${hy - 46} 0 ${hy - 46}Q46 ${hy - 46} 43 ${hy + 2}Q28 ${hy - 26} 0 ${hy - 27}Q-28 ${hy - 26} -43 ${hy + 2}Z" fill="${hc}"/>`,
+    bald: `<path d="M-43 ${hy + 6}q-6 -24 6 -32q-1 18 0 30zM43 ${hy + 6}q6 -24 -6 -32q1 18 0 30z" fill="${hc}"/>`
+  }[hair];
+  const eyes = laugh
+    ? `<path d="M-22 ${hy + 3}q7 -9 14 0M8 ${hy + 3}q7 -9 14 0" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`
+    : `<circle cx="-15" cy="${hy + 1}" r="4" fill="${INK}"/><circle cx="15" cy="${hy + 1}" r="4" fill="${INK}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="52" ry="9" fill="#3b2620" opacity=".2"/><g id="${id}">
+  <path d="M-17 ${by}V-6M17 ${by}V-6" stroke="${bot}" stroke-width="25"/><path d="M-32 0q2 -13 27 -11v11zM32 0q-2 -13 -27 -11v11z" fill="${INK}"/>
+  <path d="M-32 ${ty + 8}Q0 ${ty - 6} 32 ${ty + 8}Q42 ${by - 20} 39 ${by + 12}Q0 ${by + 22} -39 ${by + 12}Q-42 ${by - 20} -32 ${ty + 8}Z" fill="${top}"/>
+  <path d="M10 ${ty + 2}Q26 ${ty + 2} 32 ${ty + 8}Q42 ${by - 20} 39 ${by + 12}Q24 ${by + 18} 14 ${by + 19}Q24 ${by - 40} 10 ${ty + 2}Z" fill="#3b2620" opacity=".13"/>
+  ${apron ? `<path d="M-24 ${ty + 34}H24L30 ${by + 26}Q0 ${by + 34} -30 ${by + 26}Z" fill="${apron}"/><path d="M-24 ${ty + 34}L-18 ${ty + 4}M24 ${ty + 34}L18 ${ty + 4}" stroke="${apron}" stroke-width="6"/>` : ''}
+  <path d="${arm}" fill="none" stroke="${top}" stroke-width="21" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="#3b2620" stroke-opacity=".12" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="${hand[0]}" cy="${ty + hand[1]}" r="11" fill="${SKIN}"/><circle cx="${hand[2]}" cy="${ty + hand[3]}" r="11" fill="${SKIN}"/>
+  ${hair === 'bob' ? `<path d="M-45 ${hy + 26}Q-56 ${hy - 50} 0 ${hy - 50}Q56 ${hy - 50} 45 ${hy + 26}Z" fill="${hc}"/>` : ''}
+  <circle cx="-42" cy="${hy + 4}" r="9" fill="${SKIN}"/><circle cx="42" cy="${hy + 4}" r="9" fill="${SKIN}"/>
+  <ellipse cx="0" cy="${hy}" rx="42" ry="40" fill="${SKIN}"/>
+  <ellipse cx="-25" cy="${hy + 14}" rx="9" ry="6" fill="#e8836a" opacity=".55"/><ellipse cx="25" cy="${hy + 14}" rx="9" ry="6" fill="#e8836a" opacity=".55"/>
+  ${eyes}<path d="M-10 ${hy + 16}Q0 ${hy + 30} 10 ${hy + 16}Z" fill="#9a3327"/>
+  ${old ? `<path d="M-24 ${hy - 14}q8 -5 15 -1M9 ${hy - 15}q8 -4 15 1" stroke="${hc}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-32 ${hy + 24}q5 3 9 0M32 ${hy + 24}q-5 3 -9 0" stroke="#b07a55" stroke-width="2.5" fill="none"/>` : ''}
+  ${hairs}${mole ? `<circle cx="17" cy="${hy + 24}" r="3.4" fill="#5b3024"/>` : ''}
+  ${glasses ? `<g fill="none" stroke="#5a463b" stroke-width="3"><circle cx="-16" cy="${hy + 1}" r="13"/><circle cx="16" cy="${hy + 1}" r="13"/><path d="M-3 ${hy}h6"/></g>` : ''}</g></g>`;
+}
+
+
+/* 節日資料與卡片圖。圖的畫布是 240 x 170，主角放中間。 */
+const CATS = [
+  ['han', '漢人傳統節慶', '#cf3a2c'], ['ind', '原住民族祭典', '#2f7d6b'], ['now', '現代節日', '#2f6aa8'],
+  ['out', '外來文化', '#a5508c'], ['iss', '議題節日', '#b9770e']];
+
+/* 每年會移動的日期：除夕、春節、元宵、端午、中元、中秋、清明、冬至。事先算好，網頁不用計算。 */
+const DAYS = {
+  2026: '2/16 2/17 3/3 6/19 8/27 9/25 4/5 12/22',
+  2027: '2/5 2/6 2/20 6/9 8/16 9/15 4/5 12/22',
+  2028: '1/25 1/26 2/9 5/28 9/3 10/3 4/4 12/21',
+  2029: '2/12 2/13 2/27 6/16 8/24 9/22 4/4 12/21',
+  2030: '2/2 2/3 2/17 6/5 8/13 9/12 4/5 12/22',
+  2031: '1/22 1/23 2/6 6/24 9/1 10/1 4/5 12/22',
+  2032: '2/10 2/11 2/25 6/12 8/20 9/19 4/4 12/21',
+  2033: '1/30 1/31 2/14 6/1 8/9 9/8 4/4 12/21',
+  2034: '2/18 2/19 3/5 6/20 8/28 9/27 4/5 12/22',
+  2035: '2/7 2/8 2/22 6/10 8/18 9/16 4/5 12/22',
+  2036: '1/27 1/28 2/11 5/30 9/5 10/4 4/4 12/21',
+  2037: '2/14 2/15 3/1 6/18 8/25 9/24 4/4 12/21',
+  2038: '2/3 2/4 2/18 6/7 8/15 9/13 4/5 12/22',
+  2039: '1/23 1/24 2/7 5/27 9/3 10/2 4/5 12/22',
+  2040: '2/11 2/12 2/26 6/14 8/22 9/20 4/4 12/21',
+  2041: '1/31 2/1 2/15 6/3 8/11 9/10 4/4 12/21',
+  2042: '1/21 1/22 2/5 6/22 8/30 9/28 4/4 12/22',
+  2043: '2/9 2/10 2/24 6/11 8/19 9/17 4/5 12/22',
+  2044: '1/29 1/30 2/13 5/31 8/8 10/5 4/4 12/21',
+  2045: '2/16 2/17 3/3 6/19 8/27 9/25 4/4 12/21',
+  2046: '2/5 2/6 2/20 6/8 8/16 9/15 4/4 12/22'
+};
+
+const eye = (x, y, s = 1, sad) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-10" r="3.4" fill="${INK}"/><circle cx="10" r="3.4" fill="${INK}"/><path d="${sad ? 'M-6 11Q0 5 6 11' : 'M-7 6Q0 16 7 6Z'}" fill="${sad ? 'none' : '#9a3327'}" stroke="${INK}" stroke-width="2"/><ellipse cx="-18" cy="6" rx="5" ry="3" fill="#e8604c" opacity=".5"/><ellipse cx="18" cy="6" rx="5" ry="3" fill="#e8604c" opacity=".5"/></g>`;
+const limb = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sky = (c, ground = '', h = 128) => `<rect width="240" height="170" fill="${c}"/>${ground ? `<path d="M0 ${h}Q120 ${h - 12} 240 ${h}V170H0Z" fill="${ground}"/>` : ''}`;
+const moonAt = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe9a3"/><circle cx="${x - r * .3}" cy="${y - r * .2}" r="${r * .16}" fill="#f1cf78"/><circle cx="${x + r * .3}" cy="${y + r * .3}" r="${r * .22}" fill="#f1cf78"/>`;
+const who = (x, o) => person({ x, y: 160, s: .56, ...o });
+const millet = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 50Q-2 20 0 -10" stroke="#8a9a4a" stroke-width="4" fill="none"/><path d="M0 -44Q15 -30 9 4Q0 14 -9 4Q-15 -30 0 -44Z" fill="#dba33a"/><path d="M-5 -28l4 4M4 -20l-4 4M-6 -10l5 4M6 -4l-5 4" stroke="#b47d1f" stroke-width="3"/></g>`;
+const hills = (a, b, c) => `<rect width="240" height="170" fill="${a}"/><path d="M0 92Q50 32 100 78T190 60T240 84V170H0Z" fill="${b}"/><path d="M0 124Q70 96 130 118T240 108V170H0Z" fill="${c}"/>`;
+const flower = (x, y, c, r = 7) => [0, 72, 144, 216, 288].map(a => `<circle cx="${x + Math.cos(a * Math.PI / 180) * r}" cy="${y + Math.sin(a * Math.PI / 180) * r}" r="${r * .72}" fill="${c}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r * .6}" fill="#f8cb57"/>`;
+const rock = (x, y, c, k) => `<g transform="translate(${x} ${y})"><path d="M0 0Q-7 -12 0 -20Q7 -12 0 0Z" fill="${c}"/>${k || ''}</g>`;
+const burst = (x, y, r, c) => `<path stroke="${c}" stroke-width="4" stroke-linecap="round" d="${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `M${x + Math.cos(a) * r * .4} ${y + Math.sin(a) * r * .4}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`; }).join('')}"/>`;
+
+/* kind：moon＝看月亮的農曆，term＝節氣，sun＝國曆 */
+const FEST = [
+  { id: 'chuxi', cat: 'han', n: '除夕', kind: 'moon', col: 0, lunar: '農曆十二月的最後一天', play: 'new-year/index.html', quip: '還有誰沒到？鍋子滾了！',
+    rhyme: '除夕夜，團圓飯，圍爐守歲到很晚。', fact: '農曆十二月有時候二十九天，有時候三十天，所以除夕不一定是「三十」。',
+    art: `${sky('#8e2620', '#6b1a18')}${burst(38, 36, 20, '#f8cb57')}${burst(206, 40, 16, '#ff9d7a')}<path d="M58 88H182L170 138Q120 158 70 138Z" fill="#59656f"/><ellipse cx="120" cy="88" rx="62" ry="17" fill="#8e9aa3"/><ellipse cx="120" cy="88" rx="52" ry="12" fill="#ea8f49"/><circle cx="98" cy="86" r="9" fill="#fff3d8"/><circle cx="126" cy="90" r="9" fill="#f7c3a2"/><path d="M142 82q12 -3 18 5" stroke="#6b9a4a" stroke-width="7" fill="none"/>${eye(120, 116, 1.2)}${limb('M62 112Q36 104 34 82M178 112Q204 104 206 82')}<path d="M102 62q-8 -10 0 -20t0 -18M138 62q8 -10 0 -20t0 -18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>` },
+  { id: 'chunjie', cat: 'han', n: '春節', kind: 'moon', col: 1, lunar: '農曆一月一日', play: 'new-year/index.html', quip: '醒來第一句，先說恭喜！',
+    rhyme: '大年初一早，穿新衣，說聲好，見面恭喜少不了。', fact: '春節看月亮決定，所以有的年在國曆一月下旬，有的年要等到二月中旬以後。',
+    art: `${sky('#f3b84a', '#e09a34')}<rect x="80" y="26" width="80" height="116" rx="8" fill="#cf2e26"/><path d="M80 56Q120 84 160 56" fill="none" stroke="#f8cb57" stroke-width="5"/>${eye(120, 98, 1.4)}${limb('M80 98Q52 92 46 64M160 98Q188 92 194 64M104 142V160H94M136 142V160H146')}<path d="M36 40l5 12l12 2l-9 9l2 12l-10 -6l-11 6l3 -12l-9 -9l12 -2zM200 36l4 9l10 2l-7 7l1 10l-8 -5l-9 5l2 -10l-7 -7l10 -2z" fill="#fff3d8"/>` },
+  { id: 'yuanxiao', cat: 'han', n: '元宵節', kind: 'moon', col: 2, lunar: '農曆一月十五日', quip: '我圓，月亮也圓！',
+    rhyme: '正月十五月兒圓，提燈籠，猜燈謎，元宵吃得甜。', fact: '「元」是第一的意思，「宵」是夜晚。元宵是農曆新年第一個月圓的晚上。',
+    art: `${sky('#2f3f6e', '#24315a')}${moonAt(50, 42, 24)}<circle cx="116" cy="100" r="44" fill="#fffaf0"/><path d="M80 126Q116 146 152 126Q138 146 116 144Q94 146 80 126Z" fill="#e3dccb"/>${eye(116, 96, 1.4)}${limb('M158 90L188 66M76 112Q58 116 54 130M102 143V160H92M130 143V160H140')}<path d="M186 66V78" stroke="${INK}" stroke-width="3"/><ellipse cx="186" cy="96" rx="22" ry="19" fill="#e4472e"/><path d="M176 80Q170 96 176 112M196 80Q202 96 196 112M186 77V115" stroke="#f8cb57" stroke-width="2.5" fill="none"/><path d="M186 115v14" stroke="#f8cb57" stroke-width="5"/>` },
+  { id: 'qingming', cat: 'han', n: '清明節', kind: 'term', col: 6, quip: '慢慢掃，慢慢想你。', calm: 1,
+    rhyme: '清明到，掃墓去，謝謝祖先記心裡。', fact: '清明是節日，也是二十四節氣之一。它看太陽，所以每年都落在四月四日或五日左右。',
+    art: `${hills('#cfe3dc', '#8fb58f', '#6f9e6c')}<path d="M92 142V84Q120 56 148 84V142Z" fill="#b9b4a8"/><path d="M104 136V90Q120 74 136 90V136Z" fill="#d5d0c4"/><path d="M78 142H162V154H78Z" fill="#a09a8d"/>${flower(66, 134, '#fff')}${flower(52, 144, '#f3c6d3')}${flower(178, 138, '#fff')}<g transform="rotate(16 198 100)"><path d="M198 50V116" stroke="#8a5a3a" stroke-width="6"/><path d="M186 116H210L216 150H180Z" fill="#d9b25f"/></g><path d="M20 20q10 16 2 34M40 12q8 18 0 40M62 18q6 14 0 28" stroke="#7da56e" stroke-width="4" fill="none"/>` },
+  { id: 'duanwu', cat: 'han', n: '端午節', kind: 'moon', col: 3, lunar: '農曆五月五日', quip: '先別吃我，我在比賽！',
+    rhyme: '五月五，划龍舟，掛香包，吃粽子。', fact: '端午前後天氣變熱，蚊蟲很多。香包裡放了有香味的草藥，是用來趕蟲的。',
+    art: `${sky('#bfe3e6')}<path d="M0 118Q30 108 60 118T120 118T180 118T240 118V170H0Z" fill="#4a98a8"/><path d="M26 112H190Q214 110 214 84L232 72L228 96Q224 136 186 138H58Q32 136 26 112Z" fill="#d8402f"/><path d="M34 124H200" stroke="#f8cb57" stroke-width="5"/><circle cx="220" cy="84" r="3.5" fill="#fff"/><path d="M26 112L10 90L38 108Z" fill="#f8cb57"/><path d="M112 22L158 104H66Z" fill="#5d8b45" stroke="#5d8b45" stroke-width="12" stroke-linejoin="round"/><path d="M112 22L128 50L96 50Z" fill="#7aa95c"/><path d="M80 80L150 90" stroke="#e8d3a8" stroke-width="5"/>${eye(112, 66, 1.2)}${limb('M146 86L172 78')}<path d="M182 56L160 142" stroke="#8a5a3a" stroke-width="6" stroke-linecap="round"/><ellipse cx="158" cy="148" rx="8" ry="15" transform="rotate(14 158 148)" fill="#a9683c"/><path d="M0 142Q30 132 60 142T120 142T180 142T240 142V170H0Z" fill="#3a8494" opacity=".8"/>` },
+  { id: 'zhongyuan', cat: 'han', n: '中元節', kind: 'moon', col: 4, lunar: '農曆七月十五日', quip: '謝謝招待，我吃飽了！',
+    rhyme: '七月半，拜好兄弟，準備餐點請你吃。', fact: '基隆的中元祭會放水燈，用燈光替水裡的好兄弟照路。',
+    art: `${sky('#4d4a78', '#3b3960')}${moonAt(200, 34, 16)}<path d="M78 134V80Q78 32 120 32T162 80V134Q152 124 141 134T120 134T99 134T78 134Z" fill="#f3f1fa"/>${eye(120, 78, 1.5)}${limb('M80 98Q62 104 60 118M160 98Q178 104 180 118')}<path d="M30 130H88L82 152H36Z" fill="#d9a872"/><circle cx="46" cy="124" r="11" fill="#e2843a"/><circle cx="66" cy="122" r="12" fill="#d8402f"/><path d="M160 130H216L210 152H166Z" fill="#fff"/><path d="M164 130Q188 104 212 130Z" fill="#fffaf0"/><path d="M196 122L214 92M202 124L222 96" stroke="#8a5a3a" stroke-width="3"/>` },
+  { id: 'zhongqiu', cat: 'han', n: '中秋節', kind: 'moon', col: 5, lunar: '農曆八月十五日', quip: '這頂帽子，等一下可以吃。',
+    rhyme: '八月半，月亮圓圓，全家團圓。', fact: '「柚」聽起來像保佑的「佑」，所以大家說中秋節吃柚子，有保佑平安的意思。',
+    art: `${sky('#27375f', '#1f2d50')}${moonAt(120, 70, 62)}<ellipse cx="104" cy="58" rx="9" ry="26" fill="#f5f1ea" transform="rotate(-10 104 58)"/><ellipse cx="138" cy="58" rx="9" ry="26" fill="#f5f1ea" transform="rotate(10 138 58)"/><ellipse cx="120" cy="142" rx="34" ry="26" fill="#f5f1ea"/><ellipse cx="120" cy="104" rx="35" ry="30" fill="#f5f1ea"/>${eye(120, 106, 1.2)}<path d="M84 92Q86 46 120 44T156 92Q146 82 138 92Q129 80 120 92Q111 80 102 92Q94 82 84 92Z" fill="#a9c25b"/><path d="M120 44q2 -10 12 -10" stroke="#5f7a34" stroke-width="5" fill="none"/>${limb('M90 134Q70 134 66 146M150 134Q170 134 174 146')}<ellipse cx="190" cy="148" rx="24" ry="8" fill="#6e8f97"/><path d="M174 146V136Q190 124 206 136V146Q190 154 174 146Z" fill="#b9773a"/>` },
+  { id: 'dongzhi', cat: 'han', n: '冬至', kind: 'term', col: 7, quip: '水溫剛剛好，好舒服。',
+    rhyme: '冬至到，白天短，一碗湯圓暖呼呼。', fact: '冬至是臺灣白天最短的一天。過了這一天，白天就會慢慢變長。',
+    art: `${sky('#6f8fb0', '#58789a')}<path d="M88 40q-8 -10 0 -20M120 34q8 -10 0 -20M152 40q-8 -10 0 -20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="88" cy="78" r="23" fill="#f7b9c0"/><circle cx="152" cy="78" r="23" fill="#f7b9c0"/><circle cx="120" cy="72" r="29" fill="#fffaf0"/>${eye(88, 74, .9)}${eye(120, 68, 1.1)}${eye(152, 74, .9)}<path d="M102 48h36v-9h-36z" fill="#fff"/><path d="M102 43h36" stroke="#cf3a2c" stroke-width="3"/><path d="M42 88H198Q194 152 120 156Q46 152 42 88Z" fill="#cf3a2c"/><ellipse cx="120" cy="90" rx="78" ry="12" fill="#a8541f" opacity=".85"/><path d="M58 112Q120 134 182 112" stroke="#f8cb57" stroke-width="5" fill="none"/>` },
+
+  { id: 'feiyu', cat: 'ind', n: '招魚祭', sub: '雅美族（達悟族）', kind: 'tribe', from: [2, 1], to: [3, 31], when: '國曆二、三月左右', quip: '飛魚，歡迎你們回來。', calm: 1,
+    rhyme: '春天到，海風起，迎接飛魚回海裡。', fact: '什麼時候開始捕、什麼時候停，族人都有規範。這樣魚才不會被捕光，明年還會再來。',
+    art: `${sky('#bfe0ea')}<path d="M0 104Q30 92 60 104T120 104T180 104T240 104V170H0Z" fill="#3f8fa6"/>${[[70, 60, -14, 1], [156, 44, -8, .8], [172, 92, -18, .65]].map(([x, y, r, s]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-44 0Q0 -22 40 0Q0 20 -44 0Z" fill="#3c5f8c"/><path d="M-40 3Q0 20 38 2Q0 12 -40 3Z" fill="#e6eef2"/><path d="M-40 0L-62 -14L-56 0L-62 16Z" fill="#3c5f8c"/><path d="M8 -6Q-10 -44 -34 -40Q-24 -20 -8 -4Z" fill="#8fb6d0"/><path d="M6 6Q-8 30 -28 30Q-20 14 -8 6Z" fill="#8fb6d0"/><circle cx="28" cy="-2" r="3" fill="#fff"/></g>`).join('')}<path d="M0 134Q30 122 60 134T120 134T180 134T240 134V170H0Z" fill="#2f7a92"/>` },
+  { id: 'bozhong', cat: 'ind', n: '播種祭', sub: '邵族', kind: 'tribe', from: [4, 1], to: [4, 30], when: '國曆四月左右', quip: '第一顆種子，交給小朋友。', calm: 1,
+    rhyme: '春天種下小種子，祈求作物長得好。', fact: '邵族有一個習俗，讓小朋友第一個播種，希望作物像孩子一樣健康長大。',
+    art: `${hills('#d9e8c4', '#86ad72', '#9a7047')}<circle cx="198" cy="36" r="18" fill="#f8cb57"/><path d="M0 138Q120 120 240 138V170H0Z" fill="#7a5433"/>${[52, 120, 188].map((x, i) => `<path d="M${x} 142V${108 - (i === 1) * 26}" stroke="#4c7d3c" stroke-width="6"/><path d="M${x} ${116 - (i === 1) * 24}Q${x - 26} ${110 - (i === 1) * 24} ${x - 26} ${90 - (i === 1) * 24}Q${x - 2} ${90 - (i === 1) * 24} ${x} ${116 - (i === 1) * 24}ZM${x} ${110 - (i === 1) * 24}Q${x + 26} ${104 - (i === 1) * 24} ${x + 26} ${84 - (i === 1) * 24}Q${x + 2} ${84 - (i === 1) * 24} ${x} ${110 - (i === 1) * 24}Z" fill="#6fae4c"/>`).join('')}` },
+  { id: 'fengnian', cat: 'ind', n: '豐年祭', sub: '阿美族', kind: 'tribe', from: [7, 1], to: [9, 30], when: '國曆七到九月', quip: '用歌聲和舞步，說謝謝。', calm: 1,
+    rhyme: '夏天收成滿滿，唱歌跳舞謝上天。', fact: '每個部落的日期不一樣。歌舞是族人表達感謝的方式，沒有受到邀請，不可以隨便加入。',
+    art: `${hills('#f7cf86', '#6f9e6c', '#c99c66')}<circle cx="120" cy="58" r="30" fill="#f4a63a"/>${[[34, 98, -10], [60, 92, -4], [92, 104, -3], [120, 96, 0], [148, 104, 3], [180, 92, 4], [206, 98, 10]].map(a => millet(...a)).join('')}<path d="M20 138Q120 160 220 138" stroke="#cf3a2c" stroke-width="7" fill="none"/>` },
+  { id: 'ganen', cat: 'ind', n: '感恩祭', sub: '太魯閣族', kind: 'tribe', from: [10, 1], to: [10, 31], when: '國曆十月', quip: '謝謝祖先，照顧我們一整年。', calm: 1,
+    rhyme: '秋天到，五穀香，謝謝祖先保平安。', fact: '祭拜時會準備豬肉，還有小米、玉米和地瓜這些自己種的作物。',
+    art: `${hills('#f0d9b0', '#7d9a78', '#b98a58')}${millet(72, 76, -16)}${millet(94, 68, -6)}<g transform="rotate(10 146 72)"><path d="M146 36Q162 60 152 100H140Q130 60 146 36Z" fill="#f4c542"/><path d="M130 104Q128 70 142 62L146 104ZM162 104Q164 70 150 62L146 104Z" fill="#6fae4c"/></g><path d="M158 96Q180 66 196 88Q196 108 164 110Z" fill="#a54a5c"/><path d="M50 98H190L172 152H68Z" fill="#a9683c"/><path d="M54 112H186M59 126H181M64 140H176" stroke="#7d4a2a" stroke-width="4"/><path d="M80 98L88 152M110 98L112 152M140 98L136 152M166 98L158 152" stroke="#c98a55" stroke-width="4"/>` },
+  { id: 'dalie', cat: 'ind', n: '大獵祭', sub: '卑南族', kind: 'tribe', from: [12, 1], to: [12, 31], when: '國曆十二月', quip: '平安回來，為你戴上花環。', calm: 1,
+    rhyme: '冬天上山去考驗，花環迎接回家門。', fact: '長老帶男子上山接受考驗。回來時，家人為他們戴上花環，表達尊敬和情誼。',
+    art: `${hills('#d8dcea', '#7489a0', '#5c8265')}${Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<ellipse cx="${120 + Math.cos(a) * 56}" cy="${92 + Math.sin(a) * 50}" rx="13" ry="8" fill="#4c7d3c" transform="rotate(${i * 22.5 + 60} ${120 + Math.cos(a) * 56} ${92 + Math.sin(a) * 50})"/>`; }).join('')}${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return flower(120 + Math.cos(a) * 56, 92 + Math.sin(a) * 50, ['#e4572e', '#fff3d8', '#e88aa0', '#f4a63a'][i % 4], 10); }).join('')}` },
+
+  { id: 'kaiguo', cat: 'now', n: '開國紀念日', kind: 'sun', on: [1, 1], quip: '起床！升旗了！',
+    rhyme: '一月一日新開始，早起升旗精神好。', fact: '民國元年是西元 1912 年。所以把西元年減掉 1911，就是民國幾年。',
+    art: `${sky('#f7c98a', '#b9905c')}<circle cx="56" cy="112" r="30" fill="#ef7a3a"/>${eye(56, 100, .9)}<path d="M0 128Q120 116 240 128V170H0Z" fill="#b9905c"/><path d="M150 20V150" stroke="#8f8f96" stroke-width="7"/><circle cx="150" cy="18" r="7" fill="#f8cb57"/><path d="M154 28Q184 18 222 30V80Q184 68 154 78Z" fill="#cf2e26"/><path d="M154 28Q172 22 188 24V50Q170 50 154 54Z" fill="#26478c"/><circle cx="171" cy="38" r="8" fill="#fff"/>` },
+  { id: 'heping', cat: 'now', n: '和平紀念日', kind: 'sun', on: [2, 28], quip: '記得過去，珍惜和平。', calm: 1,
+    rhyme: '二月二十八，記得過去，一起守護和平。', fact: '這一天紀念 1947 年二二八事件中受難的人，提醒大家用和平的方式解決問題。',
+    art: `${sky('#c9d9e6', '#a9bfcd')}<path d="M52 92Q86 86 104 60Q112 40 132 44Q148 46 150 60L166 66L150 72Q146 108 110 114Q84 118 52 92Z" fill="#fff"/><path d="M98 84Q70 60 62 26Q104 36 124 76Z" fill="#eef3f6"/><circle cx="138" cy="58" r="3.5" fill="${INK}"/><path d="M164 68Q184 74 194 62" stroke="#6b8f4a" stroke-width="4" fill="none"/><ellipse cx="180" cy="62" rx="8" ry="4" fill="#7dac58"/><ellipse cx="192" cy="72" rx="8" ry="4" fill="#7dac58"/>` },
+  { id: 'qingnian', cat: 'now', n: '青年節', kind: 'sun', on: [3, 29], quip: '我長大以後，要改變世界！',
+    rhyme: '三月二十九，有夢想，勇敢往前走。', fact: '這一天紀念黃花岡之役中，為理想付出生命的年輕人。',
+    art: `${sky('#a8d4d0', '#6fa89f')}<path d="M168 150Q168 96 190 52Q212 96 212 150Z" fill="#fffaf0"/><path d="M178 84H202L190 52Z" fill="#cf3a2c"/><circle cx="190" cy="104" r="9" fill="#5a93b8"/><path d="M180 150h20l-10 18z" fill="#f4a63a"/>${who(92, { hair: 'short', top: '#2f6aa8', bot: '#3b3f4a', pose: 'up' })}` },
+  { id: 'ertong', cat: 'now', n: '兒童節', kind: 'sun', on: [4, 4], quip: '今天我最大！',
+    rhyme: '四月四日，兒童節，快樂長大最重要。', fact: '每個國家的兒童節不一樣。捷克在六月一日，新加坡在十月的第一個星期五。',
+    art: `${sky('#ffd98a', '#f0b552')}<path d="M44 44Q44 18 62 18T80 44Q78 60 62 66Q46 60 44 44Z" fill="#e4572e"/><path d="M160 36Q160 12 178 12T196 36Q194 52 178 58Q162 52 160 36Z" fill="#4a98a8"/><path d="M62 66Q74 90 78 104M178 58Q166 84 160 104" stroke="${INK}" stroke-width="2.5" fill="none"/>${person({ x: 120, y: 160, s: .74, kid: true, hair: 'tails', top: '#cf5a4a', bot: '#3f6478', pose: 'up' })}<path d="M102 48L98 22L111 34L120 16L129 34L142 22L138 48Z" fill="#f8cb57" stroke="#d9982a" stroke-width="2"/>` },
+  { id: 'laodong', cat: 'now', n: '勞動節', kind: 'sun', on: [5, 1], quip: '今天換工具休息！',
+    rhyme: '五月一日，謝謝每一雙努力工作的手。', fact: '勞動節的由來，和工人爭取「一天工作八小時」有關。',
+    art: `${sky('#bcd6e4', '#e8cf9c', 124)}<path d="M28 132Q100 156 212 132L216 146Q110 168 24 146Z" fill="#e4572e"/><g transform="rotate(-72 120 100)"><rect x="110" y="66" width="20" height="92" rx="7" fill="#a9683c"/><path d="M78 32H150Q172 34 174 58Q160 48 148 62H78Z" fill="#7d8790"/></g><g transform="translate(62 104)">${eye(0, 0, 1)}<path d="M-20 -7h16v9h-16zM4 -7h16v9h-16z" fill="${INK}"/><path d="M-4 -4h8" stroke="${INK}" stroke-width="3"/></g><path d="M186 136V56" stroke="#8a5a3a" stroke-width="6"/><path d="M130 64Q186 10 236 64Q186 50 130 64Z" fill="#cf3a2c"/>` },
+  { id: 'muqin', cat: 'now', n: '母親節', kind: 'sun', nth: [5, 2], when: '五月的第二個星期日', quip: '媽，今天的碗我來洗！',
+    rhyme: '五月第二個星期日，媽媽辛苦了，我愛您。', fact: '母親節常送康乃馨。它固定在五月的第二個星期日，所以每年的日期會換。',
+    art: `${sky('#f8cdd0', '#e8a3a8')}${who(84, { hair: 'bob', top: '#c96a6a', bot: '#4c4a5e', pose: 'front' })}${person({ x: 158, y: 160, s: .56, kid: true, hair: 'crew', top: '#5f86b8', bot: '#4c4a44', pose: 'up' })}<circle cx="121" cy="86" r="17" fill="#fff"/><circle cx="121" cy="86" r="11" fill="none" stroke="#c7dbe0" stroke-width="3"/>${[[26, 34], [204, 40], [214, 104], [28, 108]].map(([x, y]) => flower(x, y, '#e0506a', 10)).join('')}<circle cx="190" cy="82" r="6" fill="#fff" opacity=".8"/><circle cx="206" cy="68" r="4" fill="#fff" opacity=".8"/>` },
+  { id: 'jingcha', cat: 'now', n: '警察節', kind: 'sun', on: [6, 15], quip: '要過馬路嗎？我幫你。',
+    rhyme: '六月十五，謝謝警察，保護大家平安。', fact: '遇到危險，可以打 110 找警察幫忙。沒有緊急的事，不可以亂打喔。',
+    art: `${sky('#cfe0ea', '#8b8f98')}<path d="M10 150h34l-8 14h-36zM66 150h34l-4 14h-34zM124 150h34l4 14h-34zM180 150h34l10 14h-34z" fill="#fffaf0"/>${who(118, { hair: 'crew', top: '#33507c', bot: '#26324a', pose: 'out' })}<path d="M90 44Q92 24 118 24T146 44Z" fill="#26324a"/><path d="M88 44H148L152 52H84Z" fill="#17203a"/><circle cx="118" cy="35" r="6" fill="#f8cb57"/><path d="M190 60h22v52h-22z" fill="#3b3f4a"/><circle cx="201" cy="72" r="7" fill="#6b2a2a"/><circle cx="201" cy="98" r="8" fill="#6fd06a"/><path d="M201 112v44" stroke="#3b3f4a" stroke-width="6"/>` },
+  { id: 'fuqin', cat: 'now', n: '父親節', kind: 'sun', on: [8, 8], quip: '八八八八，爸爸爸爸！',
+    rhyme: '八月八日，叫爸爸，謝謝您照顧全家。', fact: '「八八」念快一點就像「爸爸」，所以臺灣的父親節在八月八日。',
+    art: `${sky('#b9dbc9', '#86b29a')}${who(120, { hair: 'short', top: '#4f7f86', bot: '#40505e' })}${person({ x: 120, y: 84, s: .4, kid: true, hair: 'tails', top: '#cf5a4a', bot: '#3f6478', pose: 'up' })}<g font-weight="700" fill="#2f6aa8" text-anchor="middle"><text x="42" y="86" font-size="66">8</text><text x="200" y="86" font-size="66">8</text></g>` },
+  { id: 'jiaoshi', cat: 'now', n: '教師節', kind: 'sun', on: [9, 28], quip: '今天不出作業！（才怪）',
+    rhyme: '九月二十八，老師好，謝謝您用心教導。', fact: '九月二十八日是孔子的生日。孔子是兩千多年前很有名的老師。',
+    art: `${sky('#ecd9b4', '#b98a58')}<rect x="20" y="16" width="140" height="92" fill="#35594c" stroke="#8a5a3a" stroke-width="7"/><path d="M36 40H96M36 58H112M36 76H80" stroke="#e8efe8" stroke-width="4" stroke-linecap="round"/><path d="M124 40l8 9l16 -18" stroke="#f8cb57" stroke-width="6" fill="none"/>${who(182, { hair: 'bun', hc: '#3a2a24', top: '#7a5a94', bot: '#3f3a4a', glasses: true, pose: 'front' })}<path d="M54 152l8 -44h26l8 44z" fill="#cf5a4a" opacity="0"/>${[52, 84, 116].map((x, i) => `<ellipse cx="${x}" cy="150" rx="13" ry="16" fill="${['#2f2320', '#3b2a22', '#2a2530'][i]}"/>`).join('')}` },
+  { id: 'guoqing', cat: 'now', n: '國慶日', kind: 'sun', on: [10, 10], quip: '哇！抬頭看！',
+    rhyme: '十月十日，放煙火，祝福國家生日快樂。', fact: '國慶日又叫「雙十節」，因為有兩個十。它紀念 1911 年的武昌起義。',
+    art: `${sky('#22335e')}${burst(66, 52, 36, '#ff8a70')}${burst(172, 44, 30, '#ffd152')}${burst(120, 84, 22, '#8fd3c8')}<path d="M0 146H20V124H44V140H70V116H96V146H132V128H160V142H184V112H214V136H240V170H0Z" fill="#16223f"/><path d="M28 132h6m-6 10h6m44 -16h6m-6 12h6m56 0h6m50 -14h6m-6 14h6" stroke="#ffd873" stroke-width="5"/>` },
+
+  { id: 'poshui', cat: 'out', n: '潑水節', sub: '泰國新年', kind: 'sun', on: [4, 13], end: [4, 15], when: '國曆四月中旬', quip: '不是吵架，是祝福你！',
+    rhyme: '四月潑水過新年，洗去壞運好運來。', fact: '潑水節是泰國的傳統新年。潑水代表洗掉過去一年的不順利。',
+    art: `${sky('#f7dc8e', '#e3b95c')}${person({ x: 56, y: 160, s: .56, kid: true, hair: 'short', top: '#a5508c', bot: '#3f6478', pose: 'out' })}${person({ x: 190, y: 160, s: .56, kid: true, hair: 'bob', top: '#e2a52e', bot: '#5b4a68', pose: 'up' })}<path d="M96 88l24 -12l10 22l-22 12z" fill="#e4572e"/><path d="M122 82Q150 34 178 74Q196 92 212 78Q204 110 176 104Q148 98 130 98Z" fill="#6cbcd6"/><circle cx="150" cy="40" r="6" fill="#6cbcd6"/><circle cx="178" cy="46" r="5" fill="#6cbcd6"/><circle cx="214" cy="60" r="5" fill="#6cbcd6"/><path d="M138 84Q156 60 172 82" stroke="#d6f0f7" stroke-width="5" fill="none"/>` },
+  { id: 'yedan', cat: 'out', n: '耶誕節', kind: 'sun', on: [12, 25], quip: '等等，我身上是不是太亮？',
+    rhyme: '十二月二十五，耶誕樹，亮晶晶。', fact: '耶誕節是基督教慶祝耶穌誕生的日子。沒有信教的人，也常常一起布置和祝福。',
+    art: `${sky('#3f5f78', '#f2f5f6')}<path d="M110 134h20v20h-20z" fill="#8a5a3a"/><path d="M120 18L158 66H142L172 102H154L184 140H56L86 102H68L98 66H82Z" fill="#3f7d4c"/><path d="M96 66Q120 80 142 66M84 102Q120 122 156 102" stroke="#f8cb57" stroke-width="4" fill="none"/>${eye(120, 94, 1.2)}<path d="M120 4l5 11l12 1l-9 8l3 12l-11 -7l-11 7l3 -12l-9 -8l12 -1z" fill="#f8cb57"/>${[[98, 82, '#e4572e'], [146, 84, '#6cbcd6'], [82, 128, '#f4a63a'], [120, 132, '#e4572e'], [158, 128, '#e88aa0']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('')}${[[26, 30], [46, 84], [204, 36], [214, 92], [180, 20], [24, 122]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`).join('')}` },
+
+  { id: 'diqiu', cat: 'iss', n: '世界地球日', kind: 'sun', on: [4, 22], quip: '我有點發燒，幫幫我！',
+    rhyme: '四月二十二，愛地球，少垃圾，多走路。', fact: '第一個地球日在 1970 年。淨灘、騎腳踏車、少用塑膠袋，都是幫地球的忙。',
+    art: `${sky('#2f3f5e')}${[[30, 30], [60, 130], [206, 28], [214, 120], [26, 86], [190, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ffe9a3"/>`).join('')}<circle cx="116" cy="88" r="56" fill="#4a98b8"/><path d="M74 58Q96 34 116 44Q124 60 104 66Q100 84 82 82Q68 76 74 58ZM136 60Q160 58 168 80Q170 104 150 116Q136 108 140 90Q128 78 136 60ZM82 112Q104 106 112 124Q108 138 96 138Q80 128 82 112Z" fill="#6fae4c"/>${eye(116, 86, 1.6, true)}<g transform="rotate(38 158 104)"><rect x="128" y="98" width="58" height="11" rx="5" fill="#fff"/><rect x="140" y="101" width="40" height="5" fill="#e4472e"/></g><path d="M90 34Q116 18 142 34L136 46Q116 34 96 46Z" fill="#cfe6ef"/>` },
+  { id: 'yuedu', cat: 'iss', n: '世界閱讀日', kind: 'sun', on: [4, 23], quip: '再一頁就好……再一頁！',
+    rhyme: '四月二十三，翻開書，走進另一個世界。', fact: '這一天也叫「世界圖書與版權日」，提醒大家愛看書，也要尊重寫書的人。',
+    art: `${sky('#3c3a63', '#2e2c50')}${moonAt(200, 34, 16)}<path d="M120 62Q80 40 34 54V136Q80 122 120 144Q160 122 206 136V54Q160 40 120 62Z" fill="#b9770e"/><path d="M120 66Q82 46 44 58V126Q84 116 120 134Z" fill="#fffaf0"/><path d="M120 66Q158 46 196 58V126Q156 116 120 134Z" fill="#f4ead2"/><path d="M58 104Q84 98 106 108M134 108Q158 98 182 104M134 122Q158 112 180 116M58 116Q84 112 106 120" stroke="#cbb98f" stroke-width="3" fill="none"/><g transform="translate(82 78)">${eye(0, 0, 1.1)}<path d="M-14 9q4 4 8 0M6 9q4 4 8 0" stroke="#8d7fb0" stroke-width="2" fill="none"/></g>${limb('M34 100Q16 106 18 126M206 100Q224 92 220 70')}<path d="M214 72l10 -26" stroke="#fff" stroke-width="7"/><path d="M224 46l22 -22v44z" fill="#ffe9a3" opacity=".5"/>` }
+];
+
+{
+const $ = q => document.getElementById(q), sc = document.getElementById('scroll'), PX = 11, TOP = 84, WEEK = '日一二三四五六';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('oldphoto.' + k)) ?? d; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem('oldphoto.' + k, JSON.stringify(v)); } catch { } };
+const now = new Date(), YS = Object.keys(DAYS).map(Number), Y0 = YS[0], Y1 = YS.at(-1);
+let year = Math.min(Y1, Math.max(Y0, now.getFullYear())), on = new Set(['han']), muted = load('muted', false), cur = -1, order = [];
+
+/* ---------- 太陽公公和月亮婆婆 ---------- */
+const sunArt = `<g><g class="ray" stroke="#ffe08a" stroke-width="14" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${Math.cos(a) * 100} ${Math.sin(a) * 100}L${Math.cos(a) * 124} ${Math.sin(a) * 124}"/>`; }).join('')}</g><circle r="86" fill="#f8cb57"/><path d="M-52 -26q18 -16 36 -4M52 -26q-18 -16 -36 -4" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="-30" cy="-2" r="7" fill="${INK}"/><circle cx="30" cy="-2" r="7" fill="${INK}"/><ellipse cx="-54" cy="18" rx="14" ry="9" fill="#ee7a3c" opacity=".6"/><ellipse cx="54" cy="18" rx="14" ry="9" fill="#ee7a3c" opacity=".6"/><path d="M-22 40Q0 60 22 40Z" fill="#9a3327"/><path d="M0 22Q-30 14 -46 36Q-20 44 0 30Q20 44 46 36Q30 14 0 22Z" fill="#fff"/></g>`;
+const moonArt = `<g><circle r="88" fill="#ffeeb8"/><circle cx="-52" cy="44" r="13" fill="#efd48b"/><circle cx="50" cy="-52" r="9" fill="#efd48b"/><circle cx="56" cy="38" r="10" fill="#efd48b"/><path d="M-84 -30Q-60 -100 0 -92Q60 -100 84 -30Q40 -66 0 -60Q-40 -66 -84 -30Z" fill="#cfc8dc"/><circle cy="-98" r="24" fill="#cfc8dc"/><path d="M-22 -112L22 -86" stroke="#a5508c" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#7a5b48" stroke-width="5"><circle cx="-28" cy="-6" r="20"/><circle cx="28" cy="-6" r="20"/><path d="M-8 -8h16"/></g><path d="M-36 -4q8 -9 16 0M20 -4q8 -9 16 0" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-54" cy="22" rx="13" ry="8" fill="#e8836a" opacity=".55"/><ellipse cx="54" cy="22" rx="13" ry="8" fill="#e8836a" opacity=".55"/><path d="M-20 32Q0 56 20 32Z" fill="#9a3327"/></g>`;
+const badge = k => `<svg class="k" viewBox="-130 -130 260 260" aria-hidden="true">${k === 'moon' ? `<circle r="126" fill="#26365f"/><g transform="scale(.95)">${moonArt}</g>` : sunArt}</svg>`;
+$('f-a').innerHTML = `<g transform="translate(200 200)"><g id="sun">${sunArt}</g></g><g transform="translate(600 210)"><g id="moon">${moonArt}</g></g>${[[450, 40], [760, 60], [730, 310], [460, 300], [500, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ffeeb8"/>`).join('')}`;
+
+let voices = []; const lv = () => { voices = window.speechSynthesis?.getVoices() || []; }; lv(); window.speechSynthesis?.addEventListener?.('voiceschanged', lv);
+function speak(t, pitch = 1.2, rate = .95) {
+  if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (muted) return;
+  const v = voices.find(v => /zh[-_]TW|Hant[-_]TW/i.test(v.lang)) || voices.find(v => /^(zh|cmn)/i.test(v.lang)), u = new SpeechSynthesisUtterance(t);
+  u.lang = 'zh-TW'; if (v) u.voice = v; u.pitch = pitch; u.rate = rate; speechSynthesis.speak(u);
+}
+const hush = () => window.speechSynthesis?.cancel();
+const showMute = () => { $('mute').textContent = muted ? '聲音：關' : '聲音：開'; }; showMute();
+$('mute').onclick = () => { muted = !muted; save('muted', muted); showMute(); if (muted) hush(); };
+
+const FIGHT = [
+  ['sun', '一年是我說了算！地球繞我走一圈，就是一年。'],
+  ['moon', '才不是！過年是哪一天，是我決定的。我圓一次，就是農曆一個月。'],
+  ['sun', '國曆看我，所以兒童節每年都在四月四日，多好記！'],
+  ['moon', '中秋節看我，那天的我又圓又亮。你晚上在哪裡呀？'],
+  ['sun', '哼，我還有二十四節氣。清明和冬至，都是我管的！'],
+  ['moon', '好啦好啦，你管你的，我管我的。小朋友，你來看看誰管的節日比較多。']];
+let fi = 0;
+function fight() { const [w, t] = FIGHT[fi]; $('f-w').textContent = w === 'sun' ? '太陽公公' : '月亮婆婆'; $('f-t').textContent = t; for (const k of ['sun', 'moon']) $(k).classList.toggle('t', k === w); $('f-n').textContent = fi === FIGHT.length - 1 ? '看一整年的節日' : '繼續'; speak(t, w === 'sun' ? .7 : 1.3); }
+function openFight() { fi = 0; $('fight').hidden = false; fight(); $('f-n').focus(); }
+function endFight() { hush(); $('fight').hidden = true; save('fought', true); hint(); }
+$('f-n').onclick = () => { if (++fi < FIGHT.length) fight(); else endFight(); };
+$('f-s').onclick = endFight; $('again').onclick = openFight;
+
+/* 小太陽、小月亮的說明 */
+const phases = `<svg viewBox="0 0 400 130"><rect width="400" height="130" fill="#26365f"/>${[0, 1, 2, 3, 4].map(i => { const x = 48 + i * 76, r = 27, lit = '#ffeeb8', dk = '#3d4f7d'; const d = { 0: '', 1: `M${x} ${52 - r}A${r} ${r} 0 0 1 ${x} ${52 + r}Z`, 2: `M${x - r} 52a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`, 3: `M${x} ${52 - r}A${r} ${r} 0 0 0 ${x} ${52 + r}Z`, 4: '' }[i]; return `<circle cx="${x}" cy="52" r="${r}" fill="${dk}"/><path d="${d}" fill="${lit}"/><text x="${x}" y="110" text-anchor="middle" font-size="18" fill="#fff3d8">${['初一', '初八', '十五', '二十三', '下個月'][i]}</text>`; }).join('')}</svg>`;
+const orbit = `<svg viewBox="0 0 400 190"><rect width="400" height="190" fill="#26365f"/><ellipse cx="200" cy="95" rx="150" ry="70" fill="none" stroke="#7c8fc0" stroke-width="3"/>${Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, x = 200 + Math.cos(a) * 150, y = 95 - Math.sin(a) * 70, hot = i === 1 || i === 18; return `<circle cx="${x}" cy="${y}" r="${hot ? 9 : 4.5}" fill="${hot ? '#f4b93a' : '#cfd8ee'}"/>`; }).join('')}<g transform="translate(200 90) scale(.28)">${sunArt}</g><text x="334" y="66" font-size="19" fill="#ffd873" text-anchor="end">清明</text><text x="200" y="152" font-size="19" fill="#ffd873" text-anchor="middle">冬至</text></svg>`;
+const year1 = `<svg viewBox="0 0 400 190"><rect width="400" height="190" fill="#26365f"/><ellipse cx="200" cy="95" rx="150" ry="70" fill="none" stroke="#7c8fc0" stroke-width="4" stroke-dasharray="4 9"/><g transform="translate(200 95) scale(.36)">${sunArt}</g><circle cx="350" cy="95" r="20" fill="#4a98b8"/><path d="M338 86q10 -8 16 2q-6 12 -14 8zM352 104q8 -4 10 -8q2 12 -8 14z" fill="#6fae4c"/><path d="M344 60l-12 -10l16 -4z" fill="#f4b93a"/><text x="350" y="138" text-anchor="middle" font-size="19" fill="#fff3d8">地球</text></svg>`;
+const TELL = {
+  moon: [phases, n => `月亮婆婆說：「${n}是我管的！從看不見我，到我最圓，再到看不見，大約二十九天半，就是農曆一個月。十二個月加起來，比太陽的一年少十一天左右，所以看我的節日，國曆日期每年都會跑。」`, 1.3],
+  term: [orbit, n => `太陽公公說：「把地球繞我的一圈切成二十四段，每一段的開始就是一個節氣。${n}就是其中一個，所以每年差不多同一天，只會差一兩天。」`, .7],
+  sun: [year1, n => `太陽公公說：「國曆看我。地球繞我一圈是一年，大約三百六十五天。${n}用國曆算，所以很好記。」`, .7]
+};
+function tell(k, n) { const [p, t, v] = TELL[k]; $('t-p').innerHTML = p; $('t-t').textContent = t(n); $('tell').hidden = false; speak($('t-t').textContent, v); $('t-x').focus(); }
+$('t-x').onclick = () => { hush(); $('tell').hidden = true; $('date').querySelector('button')?.focus(); };
+
+/* ---------- 日期 ---------- */
+const doy = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5);
+function dateOf(f, y) {
+  if (f.col !== undefined) { const [m, d] = DAYS[y].split(' ')[f.col].split('/'); return new Date(y, m - 1, d); }
+  if (f.nth) { const a = new Date(y, f.nth[0] - 1, 1); return new Date(y, f.nth[0] - 1, 1 + (7 - a.getDay()) % 7 + 7 * (f.nth[1] - 1)); }
+  const [m, d] = f.on || f.from; return new Date(y, m - 1, d);
+}
+const md = d => `${d.getMonth() + 1}月${d.getDate()}日`;
+const short = f => f.kind === 'tribe' ? f.when.replace('國曆', '').replace('左右', '') : f.end ? `${f.on[0]}月中旬` : md(dateOf(f, year));
+
+/* ---------- 時間軸 ---------- */
+function draw(first) {
+  const box = $('axis'), leap = doy(new Date(year, 11, 31)) + 1, lanes = CATS.filter(c => on.has(c[0])), S = Math.max(1, Math.min(1.9, (sc.clientHeight - TOP - 12) / lanes.length / 118)), LANE = 118 * S, half = 37 * S; box.style.setProperty('--s', S);
+  $('ylab').textContent = `${year}年（民國${year - 1911}年）`; $('prev').disabled = year <= Y0; $('next').disabled = year >= Y1;
+  box.style.width = leap * PX + 60 + 'px'; box.style.height = TOP + lanes.length * LANE + 12 + 'px';
+  if (first) box.innerHTML = '<div id="ms"></div><div id="ls"></div><div id="today"><span>今天</span></div>';
+  $('ms').innerHTML = Array.from({ length: 12 }, (_, m) => { const a = doy(new Date(year, m, 1)), n = new Date(year, m + 1, 0).getDate(); return `<div class="m" style="left:${a * PX}px;width:${n * PX + (m === 11 ? 60 : 0)}px">${m + 1}月<small>${['冬', '冬', '春', '春', '春', '夏', '夏', '夏', '秋', '秋', '秋', '冬'][m]}天</small></div>`; }).join('');
+  $('today').hidden = year !== now.getFullYear(); $('today').style.left = doy(now) * PX + 5 + 'px';
+  const ls = $('ls'); [...ls.children].forEach(l => { if (!on.has(l.dataset.c)) l.remove(); });
+  order = [];
+  lanes.forEach(([id, name, c], i) => {
+    let l = ls.querySelector(`[data-c=${id}]`);
+    if (!l) { l = document.createElement('div'); l.className = 'lane'; l.dataset.c = id; l.style.setProperty('--c', c); l.innerHTML = `<b>${name}</b>` + FEST.filter(f => f.cat === id).map(f => `${f.kind === 'tribe' ? `<div class="band" data-b="${f.id}"></div>` : `<div class="dot" data-d="${f.id}"></div>`}<button class="pin" data-f="${f.id}"><svg class="p" viewBox="42 8 156 156" aria-hidden="true">${f.art}</svg>${f.kind === 'tribe' ? '' : badge(f.kind)}${f.play ? '<u>可以玩</u>' : ''}<span>${f.n}</span><em></em></button>`).join(''); ls.append(l); }
+    l.style.top = TOP + i * LANE + 'px';
+    let last = -99; const fs = FEST.filter(f => f.cat === id).map(f => [f, dateOf(f, year)]).sort((a, b) => a[1] - b[1]);
+    for (const [f, d] of fs) {
+      const x = doy(d) * PX; let px = x - half;
+      if (f.kind === 'tribe') { const e = doy(new Date(year, f.to[0] - 1, f.to[1])) * PX; const b = l.querySelector(`[data-b=${f.id}]`); b.style.left = x + 'px'; b.style.width = e - x + 11 + 'px'; px = (x + e) / 2 - half; } else l.querySelector(`[data-d=${f.id}]`).style.left = x + 'px';
+      px = Math.max(px, last + 90 * S, 4); last = px; const p = l.querySelector(`[data-f=${f.id}]`); p.style.left = px + 'px'; p.querySelector('em').textContent = short(f);
+      order.push([f, d]);
+    }
+  });
+  order.sort((a, b) => a[1] - b[1]);
+  $('cats').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', on.has(b.dataset.c)));
+}
+$('cats').innerHTML = CATS.map(([id, n, c]) => `<button data-c="${id}" style="--c:${c}"><i></i>${n}</button>`).join('');
+$('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; if (on.has(c)) { if (on.size > 1) on.delete(c); else say('至少留一種節日喔'); } else { on.add(c); say('可以疊在一起看'); } draw(); };
+let ht; function say(t) { $('hint').textContent = t; $('hint').style.opacity = 1; clearTimeout(ht); ht = setTimeout(() => { $('hint').style.opacity = 0; }, 4200); }
+const hint = () => say('用手指左右滑，點一個節日看看');
+const turn = n => { year += n; draw(); say('有看到嗎？看月亮的節日會移動'); };
+$('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1);
+
+/* 滑鼠也能拖 */
+let sx = 0, sl = 0, st = 0, sy = 0, held = false, moved = false;
+sc.addEventListener('pointerdown', e => { moved = false; if (e.pointerType !== 'mouse' || e.button) return; held = true; sx = e.clientX; sy = e.clientY; sl = sc.scrollLeft; st = sc.scrollTop; });
+addEventListener('pointermove', e => { if (!held) return; if (Math.abs(e.clientX - sx) > 6) { moved = true; sc.classList.add('drag'); } if (moved) { sc.scrollLeft = sl - (e.clientX - sx); sc.scrollTop = st - (e.clientY - sy); } });
+addEventListener('pointerup', () => { held = false; sc.classList.remove('drag'); });
+sc.addEventListener('wheel', e => { if (!e.deltaX && !e.shiftKey && sc.scrollHeight <= sc.clientHeight + 2) { sc.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+sc.addEventListener('click', e => { const p = e.target.closest('.pin'); if (p && !moved) open(order.findIndex(o => o[0].id === p.dataset.f)); });
+
+/* ---------- 節日卡 ---------- */
+function open(i) {
+  cur = (i + order.length) % order.length; const [f, d] = order[cur], c = CATS.find(c => c[0] === f.cat);
+  $('card').firstElementChild.style.setProperty('--c', c[2]);
+  $('pic').innerHTML = `<svg viewBox="0 0 240 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${f.n}的圖">${f.art}</svg><div id="quip">${f.quip}</div>`;
+  $('c-n').innerHTML = f.n + (f.sub ? `<small>${f.sub}</small>` : '');
+  const g = f.kind === 'tribe' ? `${f.when}。每年由部落決定日期。` : f.end ? `${f.when}，${f.on[0]}月${f.on[1]}日到${f.end[1]}日` : `${year}年${md(d)}，星期${WEEK[d.getDay()]}` + (f.lunar ? `<br>${f.lunar}` : f.kind === 'term' ? '<br>二十四節氣之一' : f.when ? `<br>${f.when}` : '');
+  $('date').innerHTML = (f.kind === 'tribe' ? '' : `<button aria-label="${f.kind === 'moon' ? '月亮婆婆' : '太陽公公'}來說明">${badge(f.kind)}</button>`) + `<span>${g}</span>`;
+  const b = $('date').querySelector('button'); if (b) b.onclick = () => tell(f.kind, f.n);
+  $('rhyme').textContent = f.rhyme; $('fact').innerHTML = `<b>你知道嗎？</b>${f.fact}`;
+  $('c-b').innerHTML = (f.play ? '<a class="btn main" href="' + f.play + '" style="flex:1 1 100%">這一關可以穿越喔，去玩！</a>' : '') + '<button data-a="p">上一個</button><button data-a="s">念給我聽</button><button data-a="n">下一個</button><button data-a="x">關閉</button>';
+  $('card').hidden = false; $('card').scrollTop = 0; $('c-b').querySelector('[data-a=n]').focus({ preventScroll: true }); read(f);
+}
+const read = f => speak(`${f.n}。${f.rhyme}`);
+function close() { hush(); $('card').hidden = true; const p = document.querySelector(`[data-f=${order[cur][0].id}]`); p?.focus({ preventScroll: true }); if (p) sc.scrollTo({ left: p.offsetLeft - sc.clientWidth / 2 + 42, behavior: 'smooth' }); }
+$('c-b').onclick = e => { const a = e.target.dataset?.a; if (a === 'p') open(cur - 1); if (a === 'n') open(cur + 1); if (a === 's') read(order[cur][0]); if (a === 'x') close(); };
+$('card').onclick = e => { if (e.target === $('card')) close(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('tell').hidden) $('t-x').click(); else if (!$('fight').hidden) endFight(); else if (!$('card').hidden) close(); } if (!$('card').hidden && $('tell').hidden) { if (e.key === 'ArrowRight') open(cur + 1); if (e.key === 'ArrowLeft') open(cur - 1); } });
+
+draw(true);
+const home = () => { const p = document.querySelector('[data-f=chuxi]'); sc.scrollLeft = parseFloat(p.style.left) - 70; };
+home(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => draw(), 200); });
+if (load('fought', false)) hint(); else openFight();
+}
+</script>
+</body>
+</html>

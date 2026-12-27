@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老照片裡的過年</title>
+<meta name="description" content="走進阿公的老照片，回到民國五十幾年，親手過一次年。給國小四年級小朋友的網頁遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#a92b25;--deep:#7d1c1a;--paper:#fffaf0;--ink:#3b2620;--gold:#f4b93a;--teal:#23605c;
+--font:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC","KaiTi","Noto Serif TC","Noto Serif CJK TC",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--red);color:var(--ink);font:20px/1.55 var(--font);overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:48px;padding:8px 20px;background:#f3e3c3;cursor:pointer}
+button.main{background:var(--gold);font-weight:700}
+button:focus-visible,.tap:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+button:active{transform:translateY(2px)}
+[hidden]{display:none!important}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:56px minmax(0,1fr) auto;max-width:1100px;margin:auto}
+#bar{display:flex;align-items:center;gap:10px;padding:4px 12px;color:#fff3d8}
+#bar button{background:var(--deep);color:#fff3d8;min-height:44px;padding:4px 14px;font-size:17px}
+#steps{flex:1;display:flex;justify-content:center;gap:8px}
+#steps i{width:15px;height:18px;border-radius:46%;background:var(--deep)}
+#steps i.on{background:var(--gold)}
+#wrap{container-type:size;display:grid;place-items:center}
+#stage{position:relative;width:min(100cqw,125cqh);aspect-ratio:5/4;overflow:hidden;border-radius:16px;background:#e9c98c}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bg{transform:scale(1.025)}
+#fg{touch-action:none}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#veil{position:absolute;inset:0;background:#fff6dc;opacity:0;pointer-events:none;transition:opacity .6s}
+#veil.on{opacity:1}
+#stage.old #bg,#stage.old #fg{filter:grayscale(1) sepia(.35) contrast(1.05)}
+#panel{margin:12px;background:var(--paper);border-radius:18px;padding:14px 20px 16px;min-height:158px;display:flex;flex-direction:column;gap:6px}
+#who{font-weight:700;color:var(--red);font-size:18px;min-height:1.4em}
+#line{flex:1;font-size:clamp(20px,2.6vw,25px);line-height:1.5}
+#acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+@media(max-aspect-ratio:4/5){#app{grid-template-rows:56px auto minmax(0,1fr)}#wrap{height:80vw;max-height:62vh}#stage{border-radius:0}#panel{overflow:auto}#line{font-size:25px}#acts button{flex:1 1 auto}}
+@media(min-aspect-ratio:4/3) and (max-height:560px){#app{grid-template:48px minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);max-width:none}#bar{grid-column:1/3}#panel{margin:0 12px 10px;overflow:auto}#line{font-size:19px}#acts button{flex:1 1 auto;padding:6px 12px}}
+.tap{cursor:pointer}.grab{cursor:grab}
+.talk{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.pulse{animation:pl 1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes pl{to{transform:scale(1.06)}}
+.steam{animation:st 2.4s ease-in-out infinite}
+@keyframes st{0%{transform:translateY(14px);opacity:0}50%{opacity:.75}100%{transform:translateY(-34px);opacity:0}}
+.cover{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--red);display:grid;place-items:center;padding:16px}
+#home .in{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;color:#fff3d8}
+#home h1{font-size:clamp(34px,5.4vw,56px);line-height:1.15;margin:0 0 10px}
+#home p{margin:0 0 14px}
+#home label{display:block;font-size:18px;margin-bottom:4px}
+#cover-art{width:100%;display:block;border-radius:6px;border:12px solid var(--paper);transform:rotate(-2deg)}
+input,textarea{font:inherit;font-size:20px;width:100%;border:3px solid #dcb878;border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px;-webkit-user-select:text;user-select:text}
+.looks{display:flex;gap:10px;margin:12px 0}
+.looks button{padding:4px;width:76px;height:84px;background:#d9694f}
+.looks button[aria-pressed=true]{background:var(--gold)}
+.looks svg{width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#home .row button{background:var(--deep);color:#fff3d8}#home .row button.main{background:var(--gold);color:var(--ink);flex:1 1 100%;font-size:24px;min-height:58px}
+#b-year{display:flex;align-items:center;justify-content:center;flex:1 1 100%;min-height:52px;border-radius:14px;background:var(--teal);color:#fff3d8;text-decoration:none;font-weight:700}
+#home small{display:block;font-size:15px;margin-top:12px}
+@media(max-width:640px){#home .in{grid-template-columns:minmax(0,1fr);gap:14px}#cover-art{width:min(80%,300px);margin:auto;border-width:8px}}
+#make{background:var(--teal);place-items:start center}
+#make .in{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+#make h2,#album h2{margin:0;font-size:28px;color:#fff3d8;line-height:1.3}
+#cv{width:100%;display:block;touch-action:none;border-radius:4px}
+.tools{display:grid;gap:12px;align-content:start;color:#fff3d8}
+.tools textarea{height:88px;resize:none}
+.tools button{color:var(--ink)}
+.st{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.st button{padding:3px;background:#fff3d8}.st svg{width:100%;display:block}
+.q{display:flex;flex-wrap:wrap;gap:8px}.q button{font-size:17px;padding:4px 12px;min-height:44px}
+@media(max-width:700px){#make .in{grid-template-columns:minmax(0,1fr);gap:12px}}
+#album{place-items:start center;background:var(--teal)}
+#album .in{width:min(1040px,100%)}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px;margin:16px 0;color:#fff3d8}
+#pics img{width:100%;display:block;border-radius:4px;-webkit-touch-callout:default}
+#pics button{width:100%;margin-top:8px;color:var(--ink)}
+#pics .no{border:3px dashed #7fb0a8;border-radius:8px;display:grid;place-items:center;text-align:center;min-height:130px}
+#ask{background:#3b2620cc;z-index:9}
+#ask .in{background:var(--paper);border-radius:18px;padding:22px;width:min(460px,100%)}
+#ask p{margin:0 0 16px;font-size:21px}
+#ask img{width:100%;margin-bottom:12px;-webkit-touch-callout:default}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><button id="b-home">回首頁</button><div id="steps" aria-hidden="true"></div><button id="b-mute" aria-pressed="false">聲音：開</button></div>
+  <div id="wrap"><div id="stage"><svg id="bg" viewBox="0 0 800 640" aria-hidden="true"></svg><svg id="fg" viewBox="0 0 800 640"></svg><div id="grain"></div><div id="veil"></div></div></div>
+  <div id="panel"><div id="who"></div><div id="line" aria-live="polite"></div><div id="acts"></div></div>
+</div>
+
+<section id="home" class="cover"><div class="in">
+  <svg id="cover-art" viewBox="0 0 800 640" role="img" aria-label="一張黑白老照片，三合院前站著一家人"></svg>
+  <div><h1>老照片裡的過年</h1><p>阿公有一張很舊的照片。點一下，就會回到他小時候的那個除夕。</p>
+  <label for="nick">你的小名（不用寫真名）</label><input id="nick" maxlength="6" autocomplete="off" placeholder="例如：小米">
+  <div class="looks" id="looks" role="group" aria-label="選一個你的樣子"></div>
+  <div class="row"><button class="main" id="b-start">開始過年</button><a id="b-year" href="../index.html">回到一年的節日</a><button id="b-album">我的相簿</button><button id="b-swap">換人玩</button></div>
+  <small>大約玩五分鐘，角色會說話，在教室可以按「聲音」關掉。</small></div>
+</div></section>
+
+<section id="make" class="cover" hidden><div class="in">
+  <canvas id="cv" width="1000" height="980" aria-label="你的紀念照片，貼紙可以拖動"></canvas>
+  <div class="tools"><h2>在照片上留一句話</h2>
+    <textarea id="words" maxlength="40" aria-label="你的感想" placeholder="以前過年，我覺得……"></textarea>
+    <div class="q"><button id="b-mic">用講的</button><span id="mic-msg" style="align-self:center;font-size:17px"></span></div>
+    <div><div style="font-size:18px">不知道寫什麼？選一句再改</div><div class="q" id="quick"></div></div>
+    <div><div style="font-size:18px">貼紙：點一下貼上，再拖到喜歡的地方</div><div class="st" id="stk"></div></div>
+    <div class="row"><button id="b-undo">拿掉一張貼紙</button><button class="main" id="b-save">完成，收進相簿</button></div>
+  </div></div></section>
+
+<section id="album" class="cover" hidden><div class="in"><div class="row" style="justify-content:space-between;align-items:center"><h2>我的家鄉相簿</h2><button id="b-close">回首頁</button></div>
+  <p style="color:#fff3d8;margin:8px 0">照片只存在這台裝置裡。換一台，或清掉瀏覽器資料，就會不見，記得下載。</p><div id="pics"></div></div></section>
+<section id="ask" class="cover" hidden role="dialog" aria-modal="true"><div class="in"><img id="ask-img" alt="" hidden><p id="ask-t"></p><div class="row" id="ask-b"></div></div></section>
+
+<script>
+/* 畫面：全部用程式畫的 SVG。座標是 800 x 640。 */
+const INK = '#3b2620';
+const SKIN = '#f2c79c';
+
+/* 人物：原點在兩腳中間。look 決定髮型，pose 決定手勢。 */
+function person(o) {
+  const { x, y, s = 1, id = '', top = '#4f7f86', bot = '#40505e', hair = 'short', hc = '#2f2320', pose = 'down', kid = false, glasses, apron, mole, old, laugh = true } = o;
+  const h = kid ? 0.78 : 1, by = -70 * h, ty = -172 * h, hy = ty - 34;
+  const arm = {
+    down: `M-34 ${ty + 24}Q-56 ${ty + 62} -46 ${ty + 98}M34 ${ty + 24}Q56 ${ty + 62} 46 ${ty + 98}`,
+    up: `M-34 ${ty + 24}Q-70 ${ty + 10} -66 ${ty - 34}M34 ${ty + 24}Q70 ${ty + 10} 66 ${ty - 34}`,
+    out: `M-34 ${ty + 24}Q-58 ${ty + 62} -46 ${ty + 98}M34 ${ty + 26}Q70 ${ty + 56} 92 ${ty + 36}`,
+    front: `M-34 ${ty + 24}Q-60 ${ty + 62} -14 ${ty + 74}M34 ${ty + 24}Q60 ${ty + 62} 14 ${ty + 74}`
+  }[pose];
+  const hand = { down: [-46, 98, 46, 98], up: [-66, -36, 66, -36], out: [-46, 98, 94, 35], front: [-12, 74, 12, 74] }[pose];
+  const hairs = {
+    short: `<path d="M-43 ${hy + 2}Q-48 ${hy - 48} 0 ${hy - 48}Q48 ${hy - 48} 43 ${hy + 2}Q30 ${hy - 22} 4 ${hy - 20}Q-24 ${hy - 18} -43 ${hy + 2}Z" fill="${hc}"/>`,
+    crew: `<path d="M-41 ${hy - 8}Q-40 ${hy - 46} 0 ${hy - 46}Q40 ${hy - 46} 41 ${hy - 8}Q0 ${hy - 34} -41 ${hy - 8}Z" fill="${hc}"/><path d="M6 ${hy - 44}q4 -20 18 -20q-8 8 -5 20z" fill="${hc}"/>`,
+    bob: `<path d="M-45 ${hy + 26}Q-56 ${hy - 50} 0 ${hy - 50}Q56 ${hy - 50} 45 ${hy + 26}L33 ${hy + 24}Q38 ${hy - 10} 28 ${hy - 16}L-28 ${hy - 16}Q-38 ${hy - 10} -33 ${hy + 24}Z" fill="${hc}"/>`,
+    tails: `<path d="M-43 ${hy + 2}Q-48 ${hy - 48} 0 ${hy - 48}Q48 ${hy - 48} 43 ${hy + 2}Q28 ${hy - 20} 0 ${hy - 24}Q-28 ${hy - 20} -43 ${hy + 2}Z" fill="${hc}"/><ellipse cx="-54" cy="${hy + 12}" rx="13" ry="24" fill="${hc}"/><ellipse cx="54" cy="${hy + 12}" rx="13" ry="24" fill="${hc}"/><circle cx="-47" cy="${hy - 8}" r="6" fill="#d8402f"/><circle cx="47" cy="${hy - 8}" r="6" fill="#d8402f"/>`,
+    bun: `<circle cx="0" cy="${hy - 50}" r="17" fill="${hc}"/><path d="M-43 ${hy + 2}Q-46 ${hy - 46} 0 ${hy - 46}Q46 ${hy - 46} 43 ${hy + 2}Q28 ${hy - 26} 0 ${hy - 27}Q-28 ${hy - 26} -43 ${hy + 2}Z" fill="${hc}"/>`,
+    bald: `<path d="M-43 ${hy + 6}q-6 -24 6 -32q-1 18 0 30zM43 ${hy + 6}q6 -24 -6 -32q1 18 0 30z" fill="${hc}"/>`
+  }[hair];
+  const eyes = laugh
+    ? `<path d="M-22 ${hy + 3}q7 -9 14 0M8 ${hy + 3}q7 -9 14 0" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`
+    : `<circle cx="-15" cy="${hy + 1}" r="4" fill="${INK}"/><circle cx="15" cy="${hy + 1}" r="4" fill="${INK}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="52" ry="9" fill="#3b2620" opacity=".2"/><g id="${id}">
+  <path d="M-17 ${by}V-6M17 ${by}V-6" stroke="${bot}" stroke-width="25"/><path d="M-32 0q2 -13 27 -11v11zM32 0q-2 -13 -27 -11v11z" fill="${INK}"/>
+  <path d="M-32 ${ty + 8}Q0 ${ty - 6} 32 ${ty + 8}Q42 ${by - 20} 39 ${by + 12}Q0 ${by + 22} -39 ${by + 12}Q-42 ${by - 20} -32 ${ty + 8}Z" fill="${top}"/>
+  <path d="M10 ${ty + 2}Q26 ${ty + 2} 32 ${ty + 8}Q42 ${by - 20} 39 ${by + 12}Q24 ${by + 18} 14 ${by + 19}Q24 ${by - 40} 10 ${ty + 2}Z" fill="#3b2620" opacity=".13"/>
+  ${apron ? `<path d="M-24 ${ty + 34}H24L30 ${by + 26}Q0 ${by + 34} -30 ${by + 26}Z" fill="${apron}"/><path d="M-24 ${ty + 34}L-18 ${ty + 4}M24 ${ty + 34}L18 ${ty + 4}" stroke="${apron}" stroke-width="6"/>` : ''}
+  <path d="${arm}" fill="none" stroke="${top}" stroke-width="21" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="#3b2620" stroke-opacity=".12" stroke-width="21" stroke-linecap="round"/>
+  <circle cx="${hand[0]}" cy="${ty + hand[1]}" r="11" fill="${SKIN}"/><circle cx="${hand[2]}" cy="${ty + hand[3]}" r="11" fill="${SKIN}"/>
+  ${hair === 'bob' ? `<path d="M-45 ${hy + 26}Q-56 ${hy - 50} 0 ${hy - 50}Q56 ${hy - 50} 45 ${hy + 26}Z" fill="${hc}"/>` : ''}
+  <circle cx="-42" cy="${hy + 4}" r="9" fill="${SKIN}"/><circle cx="42" cy="${hy + 4}" r="9" fill="${SKIN}"/>
+  <ellipse cx="0" cy="${hy}" rx="42" ry="40" fill="${SKIN}"/>
+  <ellipse cx="-25" cy="${hy + 14}" rx="9" ry="6" fill="#e8836a" opacity=".55"/><ellipse cx="25" cy="${hy + 14}" rx="9" ry="6" fill="#e8836a" opacity=".55"/>
+  ${eyes}<path d="M-10 ${hy + 16}Q0 ${hy + 30} 10 ${hy + 16}Z" fill="#9a3327"/>
+  ${old ? `<path d="M-24 ${hy - 14}q8 -5 15 -1M9 ${hy - 15}q8 -4 15 1" stroke="${hc}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-32 ${hy + 24}q5 3 9 0M32 ${hy + 24}q-5 3 -9 0" stroke="#b07a55" stroke-width="2.5" fill="none"/>` : ''}
+  ${hairs}${mole ? `<circle cx="17" cy="${hy + 24}" r="3.4" fill="#5b3024"/>` : ''}
+  ${glasses ? `<g fill="none" stroke="#5a463b" stroke-width="3"><circle cx="-16" cy="${hy + 1}" r="13"/><circle cx="16" cy="${hy + 1}" r="13"/><path d="M-3 ${hy}h6"/></g>` : ''}</g></g>`;
+}
+
+const LOOKS = [
+  { hair: 'short', top: '#e2a52e', bot: '#3f6478' }, { hair: 'tails', top: '#cf5a4a', bot: '#3f6478' },
+  { hair: 'bob', top: '#5c9486', bot: '#5b4a68' }, { hair: 'crew', top: '#5f86b8', bot: '#4c4a44' }];
+const kidArt = (g, o) => person({ kid: true, id: 'kid', ...LOOKS[g.look], ...o });
+const jiArt = o => person({ kid: true, id: 'ji', hair: 'crew', top: '#b9a684', bot: '#59664f', mole: true, ...o });
+const zumaArt = o => person({ id: 'zuma', hair: 'bun', hc: '#8d8178', top: '#59718c', bot: '#38424f', apron: '#efe3c8', old: true, ...o });
+const zugongArt = o => person({ id: 'zugong', hair: 'bald', hc: '#b9b0a5', top: '#6d5f55', bot: '#3f3a37', old: true, laugh: false, ...o });
+const gongArt = o => person({ id: 'gong', hair: 'crew', hc: '#d9d4cb', top: '#7c4a3f', bot: '#3f3a37', old: true, glasses: true, mole: true, ...o });
+
+const paint = '<defs><filter id="wob" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></defs>';
+const wob = s => `${paint}<g filter="url(#wob)">${s}</g>`;
+
+/* 春聯。橫批照以前的習慣，從右邊往左邊寫。 */
+function strip(t, flat) {
+  const c = [...t];
+  if (flat) return `<rect x="-118" y="-32" width="236" height="64" rx="3" fill="#cf2e26"/><rect x="-112" y="-26" width="224" height="52" fill="none" stroke="#f0b63c" stroke-width="2.5"/>` + c.map((k, i) => `<text x="${81 - i * 54}" y="15" font-size="43" text-anchor="middle" fill="#2a1512" font-weight="700">${k}</text>`).join('');
+  return `<rect x="-34" y="-128" width="68" height="256" rx="3" fill="#cf2e26"/><rect x="-28" y="-122" width="56" height="244" fill="none" stroke="#f0b63c" stroke-width="2.5"/>` + c.map((k, i) => `<text x="0" y="${-79 + i * 47}" font-size="42" text-anchor="middle" fill="#2a1512" font-weight="700">${k}</text>`).join('');
+}
+const LIAN = { up: '新年納餘慶', down: '嘉節號長春', flat: '萬象更新' };
+const SPOT = { up: [554, 372], down: [246, 372], flat: [400, 196] };
+
+function yardBg() {
+  let brick = '';
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 15; c++) brick += `<rect x="${70 + c * 46 - (r % 2) * 20}" y="${226 + r * 33}" width="42" height="28" rx="3" fill="${['#b9563c', '#c2624a', '#ad4e37'][(r * 3 + c * 5) % 3]}"/>`;
+  let tile = ''; for (let i = 0; i < 24; i++) tile += `<path d="M${52 + i * 30} 162L${84 + i * 27} 78" stroke="#7a3427" stroke-width="7"/>`;
+  return `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7cf86"/><stop offset="1" stop-color="#fbe6bd"/></linearGradient></defs>
+  <rect width="800" height="640" fill="url(#sky)"/><path d="M0 170Q120 70 260 140T540 110T800 150V300H0Z" fill="#c9b27a"/><path d="M0 215Q90 130 200 190T800 180V320H0Z" fill="#93995f"/>
+  <path d="M20 168Q50 160 78 70H722Q750 160 780 168Z" fill="#94402e"/>${tile}<path d="M44 62Q70 82 100 70H700Q730 82 756 62Q742 92 700 90H100Q58 92 44 62Z" fill="#6d2d23"/>
+  <rect x="62" y="166" width="676" height="354" fill="#d99a76"/>${brick}<rect x="62" y="166" width="676" height="18" fill="#3b2620" opacity=".25"/>
+  <rect x="110" y="270" width="78" height="92" fill="#e8d3a8"/><path d="M124 270v92M140 270v92M156 270v92M172 270v92" stroke="#4d6f63" stroke-width="7"/><rect x="612" y="270" width="78" height="92" fill="#e8d3a8"/><path d="M626 270v92M642 270v92M658 270v92M674 270v92" stroke="#4d6f63" stroke-width="7"/>
+  <rect x="200" y="152" width="400" height="372" fill="#e9cfa3"/><rect x="292" y="238" width="216" height="288" fill="#4d3126"/><rect x="302" y="246" width="96" height="280" fill="#7d4b33"/><rect x="402" y="246" width="96" height="280" fill="#744530"/><circle cx="388" cy="392" r="8" fill="#e0ad48"/><circle cx="412" cy="392" r="8" fill="#e0ad48"/>
+  <path d="M0 512Q400 494 800 512V640H0Z" fill="#d9b27c"/><path d="M0 580Q300 556 800 590V640H0Z" fill="#c99c66"/><path d="M280 520H520L540 546H260Z" fill="#a98a6c"/>
+  <g transform="translate(66 602)"><ellipse rx="26" ry="18" fill="#f5e7cf"/><circle cx="24" cy="-18" r="11" fill="#f5e7cf"/><path d="M20 -28l4 -9l5 7l5 -4v9zM34 -18l11 3l-11 4z" fill="#d8402f"/><path d="M-22 -6l-20 -16l4 24z" fill="#8c5b3c"/><circle cx="27" cy="-20" r="2" fill="#3b2620"/><path d="M-4 16v14M6 16v14" stroke="#d99a3c" stroke-width="3"/></g>`;
+}
+const stuck = `<g transform="translate(${SPOT.up})">${strip(LIAN.up)}</g><g transform="translate(${SPOT.down})">${strip(LIAN.down)}</g><g transform="translate(${SPOT.flat})">${strip(LIAN.flat, 1)}</g>`;
+
+function kitchenBg() {
+  let b = ''; for (let i = 0; i < 40; i++) b += `<path d="M${(i * 137) % 800} ${40 + (i * 71) % 380}h${30 + (i % 4) * 14}" stroke="#b18a5f" stroke-width="3" opacity=".5"/>`;
+  return `<rect width="800" height="640" fill="#cda476"/>${b}<path d="M0 0H800V46H0Z" fill="#5e4030"/><path d="M90 0V60M330 0V60M570 0V60" stroke="#5e4030" stroke-width="26"/>
+  <rect x="80" y="110" width="170" height="130" fill="#f9dc95"/><path d="M80 175H250M165 110V240" stroke="#6b4a35" stroke-width="10"/><rect x="72" y="102" width="186" height="146" fill="none" stroke="#6b4a35" stroke-width="13"/>
+  <path d="M80 248L250 248L520 640H190Z" fill="#fbe3a4" opacity=".28"/>
+  <path d="M560 178H770" stroke="#6b4a35" stroke-width="13"/><g fill="#7d5a42"><path d="M578 128h48l-6 44h-36z"/><path d="M648 118h40v54h-40z" fill="#4e6b66"/><path d="M708 134h48l-7 38h-34z"/></g>
+  <path d="M600 60q-4 34 6 52M622 60q0 30 -5 46" stroke="#d9cfa8" stroke-width="9" stroke-linecap="round"/><path d="M660 60v20" stroke="#6b4a35" stroke-width="4"/><path d="M644 80h34l5 30h-44z" fill="#b4452f"/>
+  <path d="M0 448Q400 430 800 448V640H0Z" fill="#9a7452"/><path d="M0 560Q340 540 800 566V640H0Z" fill="#87633f"/>`;
+}
+
+function hallBg(cards) {
+  return `<rect width="800" height="640" fill="#c98256"/><rect width="800" height="300" fill="#d89568"/><path d="M0 0H800V40H0Z" fill="#5b3427"/>
+  <path d="M240 70H560V250H240Z" fill="#a92b25"/><path d="M256 86H544V234H256Z" fill="#c23a2c"/><circle cx="400" cy="160" r="54" fill="#f0b63c"/><text x="400" y="184" font-size="68" text-anchor="middle" fill="#8e211c" font-weight="700">福</text>
+  <path d="M150 262H650V292H150Z" fill="#6b3324"/><path d="M176 292V360M624 292V360" stroke="#6b3324" stroke-width="20"/>
+  <g fill="#cf2e26"><path d="M196 206h18v56h-18zM586 206h18v56h-18z"/></g><path d="M205 184q12 14 0 24q-12 -10 0 -24M595 184q12 14 0 24q-12 -10 0 -24" fill="#f9c64a"/>
+  <g transform="translate(104 120)"><path d="M0 -80V-34" stroke="#4d2b1f" stroke-width="4"/><ellipse rx="40" ry="35" fill="#d8402f"/><path d="M-18 -31Q-30 0 -18 31M18 -31Q30 0 18 31M0 -35V35" stroke="#f0b63c" stroke-width="3" fill="none"/><path d="M0 36v24" stroke="#f0b63c" stroke-width="7"/></g>
+  <g transform="translate(696 120)"><path d="M0 -80V-34" stroke="#4d2b1f" stroke-width="4"/><ellipse rx="40" ry="35" fill="#d8402f"/><path d="M-18 -31Q-30 0 -18 31M18 -31Q30 0 18 31M0 -35V35" stroke="#f0b63c" stroke-width="3" fill="none"/><path d="M0 36v24" stroke="#f0b63c" stroke-width="7"/></g>
+  <path d="M0 400Q400 384 800 400V640H0Z" fill="#a65f40"/>
+  ${cards ? person({ x: 58, y: 470, s: .72, top: '#8a9a62', hair: 'short', pose: 'front' }) + person({ x: 150, y: 478, s: .72, top: '#a87f9c', hair: 'bob', pose: 'front' }) + `<path d="M44 402H168L180 420H32Z" fill="#7a4a32"/><g fill="#fffaf0" stroke="#3b2620" stroke-width="1.5"><path d="M74 396l18 -6l6 16l-18 6zM100 392h17v17h-17zM126 392l17 5l-6 16l-16 -5z"/></g>` : ''}`;
+}
+
+function nowBg() {
+  let city = ''; for (let i = 0; i < 11; i++) { const h = 50 + (i * 37) % 80; city += `<rect x="${234 + i * 31}" y="${262 - h}" width="28" height="${h}" fill="#20395a"/><path d="M${240 + i * 31} ${274 - h}h6m5 0h6m-17 16h6m5 0h6" stroke="#ffd873" stroke-width="7"/>`; }
+  const fire = (x, y, r, c) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `M${x + Math.cos(a) * r * .35} ${y + Math.sin(a) * r * .35}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`; }).join('').replace(/^/, `<path stroke="${c}" stroke-width="5" stroke-linecap="round" d="`) + '"/>';
+  return `<rect width="800" height="640" fill="#e8a45c"/><path d="M0 0H800V420H0Z" fill="#efb26c"/><rect x="220" y="58" width="360" height="206" fill="#2c4f78"/>${fire(320, 122, 48, '#ffd152')}${fire(478, 112, 38, '#ff8a70')}${city}<rect x="214" y="50" width="372" height="220" fill="none" stroke="#fff3d8" stroke-width="15"/><path d="M400 56V266" stroke="#fff3d8" stroke-width="9"/>
+  <rect x="40" y="96" width="122" height="150" rx="6" fill="#cf2e26"/><text x="101" y="202" font-size="88" text-anchor="middle" fill="#f8cb57" font-weight="700" transform="rotate(180 101 172)">春</text>
+  <rect x="628" y="120" width="146" height="94" rx="6" fill="#2b2b33"/><rect x="636" y="128" width="130" height="78" fill="#7cc0c4"/><circle cx="680" cy="164" r="17" fill="#ffd9b0"/><circle cx="722" cy="164" r="17" fill="#ffd9b0"/><path d="M662 206q18 -36 36 0zM704 206q18 -36 36 0z" fill="#d8402f"/><path d="M614 240H790V400H614Z" fill="#a9683c"/><path d="M614 316H790" stroke="#8d5230" stroke-width="5"/>
+  <path d="M0 412H800V640H0Z" fill="#b87642"/><path d="M400 0V22" stroke="#6b4a35" stroke-width="5"/>`;
+}
+const nowTable = `<ellipse cx="400" cy="548" rx="350" ry="104" fill="#6b3f2a"/><ellipse cx="400" cy="532" rx="350" ry="100" fill="#fff3d8"/>
+  <g transform="translate(400 508)"><path d="M-82 -6H82L70 44Q0 60 -70 44Z" fill="#54606a"/><ellipse cy="-6" rx="82" ry="24" fill="#8a969e"/><ellipse cy="-6" rx="70" ry="18" fill="#e98c46"/><circle cx="-30" cy="-8" r="11" fill="#fff3d8"/><circle cx="6" cy="-2" r="11" fill="#f5c1a0"/><path d="M22 -14q18 -4 30 6" stroke="#5f8f4a" stroke-width="9" stroke-linecap="round" fill="none"/></g>
+  <g class="steam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M376 470q-14 -16 0 -32t0 -32M424 470q14 -16 0 -32t0 -32"/></g>
+  <g transform="translate(196 534)"><ellipse rx="70" ry="24" fill="#c7dbe0"/><path d="M-44 0Q0 -30 34 0L54 -14V14L34 2Q0 24 -44 0Z" fill="#c9793a"/></g><g transform="translate(606 534)"><ellipse rx="70" ry="24" fill="#c7dbe0"/><path d="M-36 4l14 -26h44l14 26z" fill="#b8552f"/></g>
+  <g fill="#fff" stroke="#8db0b6" stroke-width="4"><path d="M290 578h52q-4 26 -26 26t-26 -26zM460 578h52q-4 26 -26 26t-26 -26z"/></g>`;
+
+/* 老照片裡的四個人。沒有 g 時，小朋友的位置是一團糊糊的影子。 */
+function photoArt(g, pose = 'down') {
+  const kid = g ? kidArt(g, { x: 616, y: 600, s: 1.05, pose }) : `<g opacity=".55" fill="#e8d9bd"><ellipse cx="616" cy="440" rx="50" ry="52"/><path d="M560 600Q560 480 616 480T672 600Z"/></g>`;
+  return `${yardBg()}${stuck}${zugongArt({ x: 318, y: 588, s: 1.05 })}${zumaArt({ x: 442, y: 588, s: 1.02 })}${jiArt({ x: 190, y: 600, s: 1.05 })}${kid}`;
+}
+
+const DISH = {
+  greens: ['長年菜', 196, 446, `<path d="M-52 -4Q-60 -40 -20 -26Q-10 -52 14 -28Q50 -46 52 -6Q20 12 -52 -4Z" fill="#4c7d3c"/><path d="M-40 -8Q0 -24 42 -10M-14 -26Q-4 -12 -4 0" stroke="#a9c77c" stroke-width="5" fill="none"/>`],
+  fish: ['整條魚', 400, 436, `<path d="M-58 -10Q-14 -50 36 -12L62 -32V12L36 -4Q-14 24 -58 -10Z" fill="#c9793a"/><path d="M-22 -26q8 14 0 26M0 -28q8 16 0 28M20 -22q6 12 0 20" stroke="#8c4a22" stroke-width="4" fill="none"/><circle cx="-40" cy="-13" r="4" fill="#fff"/><path d="M-10 -34l28 4M-4 -40l24 12" stroke="#6b9a4a" stroke-width="5"/>`],
+  pot: ['一鍋滷味', 604, 446, `<path d="M-60 -22H60Q58 22 0 22T-60 -22Z" fill="#5b3b2c"/><ellipse cy="-22" rx="60" ry="17" fill="#7b4a2a"/><path d="M-42 -40h34v22h-34z" fill="#a4482c"/><path d="M-42 -40h34v7h-34z" fill="#e9b98d"/><ellipse cx="12" cy="-26" rx="13" ry="10" fill="#b97743"/><path d="M26 -40l24 6l-6 18l-22 -6z" fill="#c08a4a"/>`],
+  noodle: ['大盤炒麵', 206, 552, `<path d="M-52 0Q-40 -44 0 -42T52 0Q0 18 -52 0Z" fill="#dca444"/><path d="M-42 -4q20 -30 42 -8t42 -8M-34 -18q24 -18 40 0t30 2" stroke="#b97a26" stroke-width="4" fill="none"/><path d="M-20 -30l16 6M10 -34l14 10" stroke="#5f8f4a" stroke-width="6"/><path d="M-6 -14l14 -4" stroke="#d8603c" stroke-width="7"/>`],
+  nian: ['你蒸的年糕', 400, 560, `<ellipse cy="-6" rx="50" ry="20" fill="#7a3f20"/><path d="M-50 -24V-6Q0 26 50 -6V-24Z" fill="#94522a"/><ellipse cy="-24" rx="50" ry="19" fill="#b56a36"/><circle cx="0" cy="-26" r="7" fill="#d8402f"/>`],
+  cake: ['蘿蔔糕', 594, 552, `<path d="M-46 -4l12 -28h40l-10 28zM0 2l12 -28h40l-10 28z" fill="#f6ead0"/><path d="M-34 -32h40l-3 8h-40zM12 -26h40l-3 8h-40z" fill="#c98a3f"/><path d="M-30 -14h6M-14 -12h5M16 -8h6M30 -10h5" stroke="#a4603c" stroke-width="4"/>`]
+};
+
+const STICK = {
+  年糕: `<ellipse cx="50" cy="66" rx="40" ry="17" fill="#7a3f20"/><path d="M10 44V66Q50 96 90 66V44Z" fill="#94522a"/><ellipse cx="50" cy="44" rx="40" ry="17" fill="#c0743c"/><circle cx="50" cy="43" r="7" fill="#d8402f"/>`,
+  灶火: `<path d="M50 6Q86 42 78 68Q70 94 50 94T22 68Q18 50 34 36Q36 52 44 52Q38 28 50 6Z" fill="#e4572e"/><path d="M52 44Q68 62 62 78Q50 96 38 78Q36 64 52 44Z" fill="#f9c64a"/>`,
+  紅包: `<rect x="24" y="8" width="54" height="84" rx="5" fill="#cf2e26"/><path d="M24 30Q51 50 78 30" fill="none" stroke="#f8cb57" stroke-width="4"/><circle cx="51" cy="60" r="16" fill="#f8cb57"/><text x="51" y="69" font-size="25" text-anchor="middle" fill="#8e211c" font-weight="700">福</text>`,
+  春: `<path d="M50 4L96 50L50 96L4 50Z" fill="#cf2e26"/><path d="M50 13L87 50L50 87L13 50Z" fill="none" stroke="#f8cb57" stroke-width="3"/><text x="50" y="66" font-size="46" text-anchor="middle" fill="#2a1512" font-weight="700">春</text>`,
+  魚: `<path d="M6 50Q36 14 70 46L94 26V76L70 56Q36 88 6 50Z" fill="#e2843a"/><path d="M36 34q10 16 0 34M52 34q10 16 0 34" stroke="#a94f1f" stroke-width="4" fill="none"/><circle cx="22" cy="46" r="5" fill="#fff"/>`,
+  笑臉: `<circle cx="50" cy="50" r="42" fill="#f8cb57"/><path d="M28 44q7 -10 14 0M58 44q7 -10 14 0" stroke="#3b2620" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 58Q50 88 70 58Z" fill="#9a3327"/>`
+};
+const redbag = `<g><circle r="58" fill="#f4b93a" opacity=".35"/><rect x="-27" y="-42" width="54" height="84" rx="5" fill="#cf2e26"/><path d="M-27 -20Q0 2 27 -20" fill="none" stroke="#f8cb57" stroke-width="4"/><circle cy="12" r="14" fill="#f8cb57"/></g>`;
+</script>
+<script>
+/* 流程：現在 → 老照片 → 貼春聯 → 磨米 → 顧火 → 圍爐 → 吉祥話 → 拍照 → 回到現在 → 留念 */
+{
+const $ = q => document.getElementById(q), bg = $('bg'), fg = $('fg');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('oldphoto.' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('oldphoto.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  clear() { try { Object.keys(localStorage).filter(k => k.startsWith('oldphoto.')).forEach(k => localStorage.removeItem(k)); } catch { } }
+};
+const g = { name: store.get('name', ''), look: store.get('look', 0) };
+let muted = store.get('muted', false), run = 0, pose = 'down';
+
+/* ---------- 聲音：說話用裝置內建的語音，音效用程式合成 ---------- */
+const WHO = {
+  ji: ['阿吉', 1.5, 1.05], zuma: ['女阿祖', 1.05, .95], zugong: ['男阿祖', .55, .85], gong: ['阿公', .7, .88],
+  mom: ['媽媽', 1.25, 1], cam: ['照相館叔叔', .9, 1.05], me: ['你', 1.4, 1], tell: ['', 1, .95]
+};
+let voices = [], ac;
+const loadVoices = () => { voices = window.speechSynthesis?.getVoices() || []; };
+loadVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
+function speak(who, text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  if (muted) return;
+  const v = voices.find(v => /zh[-_]TW|Hant[-_]TW/i.test(v.lang)) || voices.find(v => /^(zh|cmn)/i.test(v.lang));
+  const u = new SpeechSynthesisUtterance(text.replace(/（.*?）/g, ''));
+  u.lang = 'zh-TW'; if (v) u.voice = v; u.pitch = WHO[who][1]; u.rate = WHO[who][2];
+  speechSynthesis.speak(u);
+}
+function tone(freqs, len = .16, type = 'sine', vol = .12) {
+  if (muted) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    freqs.forEach((f, i) => { const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + i * len * .8; o.type = type; o.frequency.value = f; a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len); });
+  } catch { }
+}
+const good = () => tone([523, 659, 784]), thud = () => tone([150], .12, 'triangle', .25);
+function showMute() { $('b-mute').textContent = muted ? '聲音：關' : '聲音：開'; $('b-mute').setAttribute('aria-pressed', muted); }
+$('b-mute').onclick = () => { muted = !muted; store.set('muted', muted); showMute(); if (muted) window.speechSynthesis?.cancel(); };
+showMute();
+
+/* ---------- 對話 ---------- */
+// run 是第幾輪；回首頁後，舊的那一輪就停住
+const alive = r => r === run;
+const never = new Promise(() => { });
+function show(who, text) {
+  text = text.replaceAll('{n}', g.name || '小朋友');
+  $('who').textContent = WHO[who][0]; $('line').textContent = text;
+  document.querySelectorAll('.talk').forEach(e => e.classList.remove('talk'));
+  const el = $(who === 'me' ? 'kid' : who); el?.classList.add('talk'); setTimeout(() => el?.classList.remove('talk'), 2200);
+  speak(who, text);
+}
+function bubble(who, text) { $('acts').replaceChildren(); show(who, text); }
+async function choose(who, text, labels, main = true) {
+  const r = run; show(who, text);
+  const i = await new Promise(ok => $('acts').replaceChildren(...labels.map((l, i) => {
+    const b = document.createElement('button'); b.textContent = l; if (main && labels.length === 1) b.className = 'main'; b.onclick = () => ok(i); return b;
+  })));
+  if (!alive(r)) return never;
+  $('acts').replaceChildren(); return i;
+}
+const say = (who, text) => choose(who, text, ['繼續']);
+function steps(n) { $('steps').innerHTML = Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
+async function scene(back, front, fade = true) {
+  const r = run;
+  if (fade) { $('veil').classList.add('on'); await wait(600); if (!alive(r)) return never; }
+  bg.innerHTML = wob(back); fg.innerHTML = front; $('veil').classList.remove('on');
+  if (fade) { await wait(350); if (!alive(r)) return never; }
+}
+
+/* ---------- 手指 ---------- */
+function pt(e) { const p = fg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(fg.getScreenCTM().inverse()); }
+function drag(el, on) {
+  el.classList.add('grab');
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { }
+    on.start?.(pt(e));
+    const mv = v => on.move?.(pt(v)), up = v => { ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => el.removeEventListener(n, i ? up : mv)); on.end?.(pt(v)); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+function keyable(el, label, fn) { el.setAttribute('tabindex', 0); el.setAttribute('role', 'button'); el.setAttribute('aria-label', label); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); }
+function tapOn(el, label, fn) { el.classList.add('tap'); el.addEventListener('click', fn); keyable(el, label, fn); }
+const once = (id, label) => { const r = run; return new Promise(ok => tapOn($(id), label, ok)).then(() => alive(r) ? 0 : never); };
+
+/* ---------- 現在 ---------- */
+const nowFront = extra => person({ x: 150, y: 560, s: 1.02, id: 'dad', top: '#6c8a63', hair: 'short' }) + gongArt({ x: 318, y: 560, s: 1.02, pose: extra ? 'front' : 'down' }) + kidArt(g, { x: 486, y: 556, s: 1.12 }) + person({ x: 648, y: 560, s: 1, id: 'mom', top: '#c96a6a', hair: 'bob' }) + nowTable;
+const smallPhoto = (inner, id) => `<g id="${id}"><rect x="196" y="150" width="408" height="338" fill="#fffaf0"/><svg x="212" y="166" width="376" height="301" viewBox="0 0 800 640" style="filter:grayscale(1) sepia(.35)">${inner}</svg></g>`;
+
+async function present() {
+  steps(1);
+  await scene(nowBg(), nowFront());
+  await say('mom', '{n}，吃年夜飯囉！火鍋滾了，快來坐好。');
+  await say('gong', '外面放煙火，電視又在唱歌，好熱鬧。阿公小時候過年，可不是這樣喔。');
+  fg.insertAdjacentHTML('beforeend', `<rect width="800" height="640" fill="#3b2620" opacity=".45"/>` + smallPhoto(photoArt(null), 'photo'));
+  await say('gong', '你看，這張照片比你爸爸還老。奇怪，旁邊這個小朋友糊糊的，我一直想不起來是誰。');
+  bubble('tell', '照片好像在發光。點一下照片看看。');
+  $('photo').classList.add('pulse');
+  await once('photo', '走進老照片'); tone([392, 523, 659, 784, 1046], .22);
+  const r = run; $('photo').style.cssText = 'transition:transform 1s ease-in;transform-origin:400px 316px;transform:scale(3)'; $('photo').classList.remove('pulse');
+  await wait(500); if (!alive(r)) return never;
+}
+
+/* ---------- 貼春聯 ---------- */
+async function couplets() {
+  steps(2); const r = run;
+  await scene(yardBg(), jiArt({ x: 116, y: 606, s: 1.08 }) + kidArt(g, { x: 690, y: 606, s: 1.08 }) + '<g id="marks"></g><g id="put"></g><g id="held"></g>');
+  await say('me', '咦？電視不見了，高樓也不見了。這裡是哪裡？');
+  await say('ji', '我叫阿吉！你是來幫忙過年的吧？太好了，春聯還沒貼呢。');
+  const lines = { up: '這張貼右邊。用手指拖到門框上。', down: '這張貼左邊，兩張要一樣高喔。', flat: '最後這張短的，貼在門的正上方。' };
+  for (const k of ['up', 'down', 'flat']) {
+    const flat = k === 'flat', art = strip(LIAN[k], flat), [tx, ty] = SPOT[k]; let miss = 0;
+    $('marks').innerHTML = `<rect x="${tx - (flat ? 118 : 34)}" y="${ty - (flat ? 32 : 128)}" width="${flat ? 236 : 68}" height="${flat ? 64 : 256}" fill="none" stroke="#a92b25" stroke-width="4" stroke-dasharray="10 9"/>`;
+    const held = $('held'); held.innerHTML = `<g>${art}</g>`; let x = 400, y = flat ? 520 : 440, off = [0, 0], tilt = 6;
+    const put = () => held.firstChild.setAttribute('transform', `translate(${x} ${y}) rotate(${tilt})`); put();
+    bubble('ji', lines[k]);
+    await new Promise(ok => {
+      const done = () => { x = tx; y = ty; tilt = 0; put(); good(); ok(); };
+      drag(held.firstChild, {
+        start(p) { off = [x - p.x, y - p.y]; tilt = 0; },
+        move(p) { x = Math.max(30, Math.min(770, p.x + off[0])); y = Math.max(30, Math.min(610, p.y + off[1])); put(); },
+        end() {
+          const d = Math.hypot(x - tx, y - ty), other = SPOT[k === 'up' ? 'down' : 'up'];
+          if (d < 34) return done();
+          thud();
+          if (d < 120) {
+            if (++miss > 2) { bubble('ji', '我幫你扶一下，好，正了！'); return done(); }
+            tilt = x < tx ? -9 : 9; put(); return bubble('ji', miss === 1 ? '哈哈，歪一邊啦！春聯在打瞌睡，把它扶正。' : '又歪囉！再靠近虛線一點點。');
+          }
+          if (!flat && Math.hypot(x - other[0], y - other[1]) < 120) return bubble('ji', '哈哈，它們兩個站錯邊了！換到另一邊試試。');
+          bubble('ji', y < 150 ? '貼那麼高，只有小鳥看得到啦！' : '貼在那裡，年獸會找不到門啦！拖到虛線那邊。');
+        }
+      });
+      keyable(held.firstChild, '春聯，按 Enter 貼上', done);
+    });
+    if (!alive(r)) return never;
+    $('put').insertAdjacentHTML('beforeend', `<g transform="translate(${tx} ${ty})">${art}</g>`); held.innerHTML = '';
+  }
+  $('marks').innerHTML = '';
+  await say('ji', '貼好了，好漂亮！上面那張要從右邊讀過來，是「萬象更新」，我們這時候都這樣寫。');
+  await say('ji', '阿母在廚房喊人了，快走！');
+}
+
+/* ---------- 磨米 ---------- */
+async function mill() {
+  steps(3); const r = run, cx = 390, cy = 356, rx = 150, ry = 62;
+  await scene(kitchenBg(), zumaArt({ x: 126, y: 560, s: 1.12 }) + jiArt({ x: 690, y: 566, s: 1.1 }) + `
+    <path d="M250 452H530L560 600H514L498 500H282L266 600H220Z" fill="#6b4530"/><path d="M210 420Q390 512 570 420V452Q390 540 210 452Z" fill="#8b8a84"/><ellipse cx="${cx}" cy="420" rx="182" ry="66" fill="#aaa8a0"/><ellipse cx="${cx}" cy="414" rx="164" ry="56" fill="#77766f"/>
+    <path id="flow" d="M520 456Q556 470 560 532" stroke="#fffaf0" stroke-width="13" fill="none" stroke-linecap="round" opacity="0"/>
+    <path d="M512 536H612L600 606H524Z" fill="#a9683c"/><ellipse cx="562" cy="536" rx="50" ry="14" fill="#6b3f2a"/><clipPath id="bk"><path d="M512 536H612L600 606H524Z"/></clipPath><rect id="milk" x="512" y="606" width="100" height="70" fill="#fffaf0" clip-path="url(#bk)"/><path d="M515 556H609" stroke="#6b3f2a" stroke-width="5"/>
+    <g id="turn" ><path d="M${cx - rx} ${cy}V400A${rx} ${ry} 0 0 0 ${cx + rx} 400V${cy}Z" fill="#97968e"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#c6c4bb"/><ellipse id="hole" cx="${cx}" cy="${cy}" rx="26" ry="11" fill="#fffaf0" stroke="#77766f" stroke-width="4"/><g id="dots"></g><g id="grip"><circle r="46" fill="#f4b93a" opacity=".35" class="pulse"/><path d="M0 4V-52" stroke="#6b4530" stroke-width="20" stroke-linecap="round"/><ellipse cy="-54" rx="12" ry="8" fill="#94613f"/></g></g>`);
+  let a = .5, total = 0, lastSay = 0, last = null, lastT = 0; const need = Math.PI * 2 * 6;
+  const draw = () => {
+    $('grip').setAttribute('transform', `translate(${cx + Math.cos(a) * 112} ${cy + Math.sin(a) * 44})`);
+    $('dots').innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${cx + Math.cos(a + i * 1.047 + .5) * 78}" cy="${cy + Math.sin(a + i * 1.047 + .5) * 31}" rx="9" ry="4" fill="#9b9a91"/>`).join('');
+    const f = Math.min(1, total / need); $('milk').setAttribute('y', 606 - f * 66); $('flow').setAttribute('opacity', total > .6 && f < 1 ? 1 : 0);
+  }; draw();
+  await say('zuma', '唉唷，人手來得正好！要吃年糕，得先把泡過水的糯米磨成米漿。');
+  bubble('zuma', '抓住石磨的把手，一直畫圈圈。慢慢來，不用急。');
+  await new Promise(ok => {
+    let fin = false;
+    const add = d => {
+      if (fin) return; a += d; const before = total; total += Math.abs(d); draw();
+      if (Math.floor(total / 1.6) > Math.floor(before / 1.6)) tone([95 + Math.random() * 30], .1, 'triangle', .14);
+      if (before < need * .45 && total >= need * .45) bubble('ji', '你看，白白的米漿流出來了！手好痠，再幾圈就好。');
+      if (total >= need) { fin = true; good(); ok(); }
+    };
+    const ang = p => Math.atan2((p.y - cy) / ry, (p.x - cx) / rx);
+    drag($('turn'), {
+      start(p) { last = ang(p); lastT = performance.now(); },
+      move(p) {
+        let n = ang(p), d = n - last; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; last = n;
+        const now = performance.now(), v = Math.abs(d) / Math.max(8, now - lastT) * 1000; lastT = now;
+        if (v > 26 && now - lastSay > 5000) { lastSay = now; bubble('zuma', '哎唷慢一點！石磨都要頭暈了啦！'); }
+        add(d);
+      }
+    });
+    keyable($('turn'), '石磨，按 Enter 轉一下', () => add(1.1));
+  });
+  if (!alive(r)) return never;
+  await say('zuma', '真能幹！米漿要壓乾、加糖揉一揉，才能放進蒸籠。來，換你們顧火。');
+}
+
+/* ---------- 顧火 ---------- */
+async function stove() {
+  steps(4); const r = run;
+  await scene(kitchenBg(), zumaArt({ x: 104, y: 580, s: 1.08 }) + `
+    <path d="M196 356H560V584H196Z" fill="#b4553a"/><path d="M196 410H560M196 466H560M196 524H560M250 356v54M350 356v54M450 356v54M220 410v56M520 410v56M250 466v58M500 466v58M220 524v60M520 524v60" stroke="#e0a07c" stroke-width="4"/><path d="M182 336H574V364H182Z" fill="#d6a884"/>
+    <path d="M290 584V500Q290 440 378 440T466 500V584Z" fill="#2b1a16"/><g id="flame" transform="translate(378 582) scale(.5)"><path d="M0 -118Q66 -60 52 -20Q40 0 0 0T-52 -20Q-62 -52 -30 -76Q-26 -50 -14 -50Q-22 -86 0 -118Z" fill="#e4572e"/><path d="M4 -66Q34 -38 24 -14Q10 0 -8 -2T-24 -20Q-26 -44 4 -66Z" fill="#f9c64a"/></g><path d="M330 574L430 584M426 572L326 586" stroke="#6b4530" stroke-width="13" stroke-linecap="round"/>
+    <path d="M262 326H494L476 350H280Z" fill="#4a4a4c"/><path d="M280 236H476V328H280Z" fill="#d3a35e"/><path d="M280 262H476M280 300H476" stroke="#8c6232" stroke-width="7"/><path d="M270 236Q378 188 486 236Z" fill="#e0b775"/><path d="M362 206h32v-14h-32z" fill="#8c6232"/>
+    <g id="puff" class="steam" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity="0"><path d="M330 186q-16 -20 0 -40t0 -40M428 186q16 -20 0 -40t0 -40"/></g><g id="smoke" fill="#4a4038" opacity="0"><circle cx="350" cy="150" r="34"/><circle cx="400" cy="112" r="42"/><circle cx="446" cy="158" r="30"/></g>
+    <g transform="translate(600 246)"><rect x="-10" y="-6" width="46" height="172" rx="22" fill="#fffaf0" stroke="${INK}" stroke-width="4"/><rect x="-4" y="32" width="34" height="62" fill="#8fb56a"/><g id="needle"><path d="M44 0l26 -13v26z" fill="${INK}"/><path d="M-4 0H34" stroke="${INK}" stroke-width="6"/></g><text x="13" y="-20" font-size="28" text-anchor="middle" fill="${INK}">火力</text></g>
+    <rect x="268" y="56" width="220" height="30" rx="15" fill="#fffaf0" stroke="${INK}" stroke-width="4"/><rect id="cook" x="273" y="61" width="1" height="20" rx="10" fill="#c0743c"/><text x="256" y="82" font-size="28" text-anchor="end" fill="#fffaf0" stroke="${INK}" stroke-width="5" paint-order="stroke">年糕</text>
+    <g fill="#8a5a3a"><path d="M600 566h170v26H600zM616 540h150v26H616z"/></g><g fill="#d9a872"><circle cx="770" cy="579" r="13"/><circle cx="766" cy="553" r="13"/></g>
+    <g id="log" transform="translate(684 516)"><ellipse rx="86" ry="48" fill="#f4b93a" opacity=".3" class="pulse"/><path d="M-70 -14H60V14H-70Z" fill="#9c6842"/><path d="M-50 -4h40M0 5h44" stroke="#6b4530" stroke-width="4"/><circle cx="60" r="14" fill="#e3b98a"/><circle cx="60" r="6" fill="none" stroke="#9c6842" stroke-width="3"/></g>`);
+  await say('zuma', '灶沒有開關，火大火小全靠柴。柴丟得剛剛好，年糕才會又香又軟。');
+  bubble('zuma', '把柴拖進灶口。讓火力留在綠色那一段。');
+  let heat = 18, fuel = 0, cook = 0, mode = 'low', lastSay = performance.now();
+  await new Promise(ok => {
+    const log = $('log'); let x = 684, y = 516, off = [0, 0];
+    const put = () => log.setAttribute('transform', `translate(${x} ${y})`), feed = () => { fuel += 24; thud(); tone([700, 420, 900], .05, 'square', .03); };
+    drag(log, {
+      start(p) { off = [x - p.x, y - p.y]; }, move(p) { x = p.x + off[0]; y = p.y + off[1]; put(); },
+      end() { if (Math.hypot(x - 378, (y - 520)) < 130) feed(); else if (x < 200) bubble('zuma', '那是我的腳啦！柴要給灶吃，不是給我吃。'); x = 684; y = 516; put(); }
+    });
+    keyable(log, '柴，按 Enter 加一根', feed);
+    let t0 = performance.now();
+    const tick = t => {
+      if (!alive(r)) return;
+      const dt = Math.min(.1, (t - t0) / 1000); t0 = t;
+      const b = Math.min(fuel, 30 * dt); fuel -= b; heat = Math.max(4, Math.min(100, heat + b - 5.5 * dt));
+      const m = heat < 40 ? 'low' : heat > 78 ? 'high' : 'ok';
+      if (m === 'ok') cook += dt / 20;
+      if (m !== mode && t - lastSay > 2500 && !(m === 'low' && cook === 0)) {
+        mode = m; lastSay = t;
+        bubble(m === 'ok' ? 'ji' : 'zuma', m === 'low' ? '火快睡著了，再餵它一根柴！' : m === 'high' ? '要燒焦了！先停一下，別再丟柴！' : cook > .5 ? '好香喔，我肚子在叫了。' : '火剛剛好！你聽，蒸籠在冒煙了。');
+      }
+      $('flame').setAttribute('transform', `translate(378 582) scale(${.3 + heat / 105 + Math.sin(t / 90) * .03})`);
+      $('needle').setAttribute('transform', `translate(0 ${156 - heat * 1.52})`);
+      $('cook').setAttribute('width', Math.max(1, Math.min(1, cook) * 210));
+      $('puff').style.visibility = m === 'ok' ? 'visible' : 'hidden'; $('puff').removeAttribute('opacity');
+      $('smoke').setAttribute('opacity', m === 'high' ? .6 : 0);
+      if (cook >= 1) { good(); ok(); } else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  if (!alive(r)) return never;
+  await say('zuma', '熟了熟了！真的蒸年糕要顧好幾個鐘頭，你們今天算很快囉。');
+  await say('me', '原來以前煮一頓年夜飯，要流這麼多汗。');
+}
+
+/* ---------- 圍爐 ---------- */
+async function feast() {
+  steps(5); const r = run;
+  await scene(hallBg(true), zugongArt({ x: 262, y: 540 }) + zumaArt({ x: 400, y: 536 }) + jiArt({ x: 534, y: 540, s: 1.1 }) + kidArt(g, { x: 660, y: 540, s: 1.1 }) + `
+    <ellipse cx="400" cy="532" rx="372" ry="138" fill="#5b3024"/><ellipse cx="400" cy="516" rx="372" ry="134" fill="#a9683c"/><ellipse cx="400" cy="514" rx="350" ry="120" fill="#bb7848"/>` +
+    Object.entries(DISH).map(([k, [n, x, y, art]]) => `<g id="d-${k}" transform="translate(${x} ${y})"><ellipse cy="4" rx="84" ry="27" fill="#6e8f97"/><ellipse rx="84" ry="27" fill="#eef4f2"/><ellipse rx="68" ry="20" fill="#d5e3e2"/>${art}<text y="47" font-size="27" text-anchor="middle" fill="#fffaf0" stroke="${INK}" stroke-width="6" paint-order="stroke" font-weight="700">${n}</text></g>`).join(''));
+  await say('zuma', '開飯囉！桌子底下放一個小火爐，全家圍著坐，所以叫「圍爐」。');
+  await say('ji', '後面的堂哥堂姊還在玩撲克牌，我們先吃！');
+  const tale = {
+    greens: ['zuma', '長年菜要整片吃，不可以咬斷，祝你長命百歲。慢慢吃，別噎到！'],
+    pot: ['zuma', '這鍋滷了一整天，有東坡肉、滷蛋、滷豆干。煮一大鍋，過年這幾天慢慢吃。'],
+    noodle: ['ji', '炒麵的麵條長長的，代表長壽。看誰吸得到最長的那一根！'],
+    cake: ['zuma', '蘿蔔糕我自己做的。台語叫「菜頭粿」（tshài-thâu-kué），菜頭聽起來像「彩頭」，就是好彩頭！'],
+    nian: ['ji', '這是我們蒸的年糕！吃了會年年高升，每一年都長高一點。']
+  };
+  const seen = new Set();
+  await new Promise(ok => {
+    const next = () => {
+      if (seen.size < 3) return;
+      const b = document.createElement('button'); b.className = 'main'; b.textContent = seen.size === 6 ? '吃飽了' : '吃飽了，下一步'; b.onclick = ok; $('acts').replaceChildren(b);
+    };
+    bubble('zuma', '想吃什麼？點一道菜，我們說它的故事給你聽。至少吃三道喔。');
+    for (const k in DISH) tapOn($('d-' + k), DISH[k][0], async () => {
+      tone([660], .1); seen.add(k); $('d-' + k).style.opacity = .82;
+      if (k === 'fish') {
+        const i = await choose('zuma', '魚來了！你要怎麼吃？', ['全部吃光光', '留一點']);
+        if (i === 0) $('d-fish').style.display = 'none';
+        bubble('zuma', i === 0 ? '哎唷，盤子我先端走！留一點，明年才有啊，這叫「年年有餘」。' : '好聰明！魚留一點，就是「年年有餘」，明年也有得吃。');
+      } else bubble(...tale[k]);
+      next();
+    });
+  });
+  if (!alive(r)) return never;
+}
+
+/* ---------- 吉祥話 ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec;
+function listen() {
+  return new Promise(ok => {
+    if (!SR) return ok({ err: '這個瀏覽器不能用講的。' });
+    window.speechSynthesis?.cancel(); rec?.abort?.(); rec = new SR(); rec.lang = 'zh-TW'; rec.maxAlternatives = 3;
+    const t = setTimeout(() => rec.stop(), 9000); let out;
+    rec.onresult = e => { out = { text: e.results[0][0].transcript, all: [...e.results[0]].map(a => a.transcript).join('|') }; };
+    rec.onerror = e => { out ||= { err: e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '麥克風沒有打開。' : '沒有聽清楚。' }; };
+    rec.onend = () => { clearTimeout(t); ok(out || { err: '沒有聽清楚。' }); };
+    try { rec.start(); } catch { clearTimeout(t); ok({ err: '沒有聽清楚。' }); }
+  });
+}
+async function wishes() {
+  steps(6); const r = run;
+  await scene(hallBg(false), `<path d="M100 330H280V580H100Z" fill="#6b3324"/><path d="M86 320H294V346H86Z" fill="#7d4030"/>` + zugongArt({ x: 230, y: 598, s: 1.3, pose: 'out' }) + `<g id="env" transform="translate(356 430)" opacity="0">${redbag}</g>` + kidArt(g, { x: 530, y: 600, s: 1.3, pose: 'front' }) + jiArt({ x: 692, y: 600, s: 1.2 }));
+  await say('ji', '要拿紅包，得先跟我阿爸說一句吉祥話。他話很少，可是很好笑。');
+  const joke = [[/早生貴子/, '早生貴子？我都生五個了，家裡睡不下啦！'], [/生日/, '今天是除夕，不是我生日。不過蛋糕我可以吃。'], [/百年好合|新婚/, '我跟你阿祖結婚好久囉，她會笑我的。'], [/聖誕|耶誕/, '那是另一個白鬍子的老先生啦！']];
+  const nice = /恭[喜禧]|發財|身體健康|健康|萬事如意|如意|新年快樂|新年好|平安|大吉|長命百歲|福|順利|有餘|高升|步步/;
+  let opts = ['早生貴子', '身體健康', '生日快樂', '恭喜發財'], said = '', ask = '嗯。你有什麼話，要跟我說嗎？';
+  while (!said) {
+    const list = [...opts, ...(SR ? ['用講的'] : [])], i = await choose('zugong', ask, list, false); let t = list[i];
+    if (t === '用講的') {
+      bubble('tell', '我在聽，請大聲說一句吉祥話。'); const h = await listen(); if (!alive(r)) return never;
+      if (h.err) { ask = h.err + '再說一次，或是選一句也可以。'; continue; }
+      t = h.text;
+      if (nice.test(h.all) && !joke.some(j => j[0].test(t))) { said = t; break; }
+    }
+    const j = joke.find(j => j[0].test(t));
+    if (j) { ask = j[1] + '換一句試試。'; opts = opts.filter(o => !j[0].test(o)); thud(); } else if (nice.test(t)) said = t;
+    else ask = `「${t}」？這句我第一次聽到，真有趣。再說一句過年的吧。`;
+  }
+  good(); $('env').setAttribute('opacity', 1);
+  await say('zugong', `「${said}」，說得好！來，紅包給你。`);
+  bubble('ji', '要用兩隻手接，才有禮貌。點一下紅包！'); $('env').firstChild.classList.add('pulse');
+  await once('env', '用兩隻手接紅包'); good(); $('env').setAttribute('transform', 'translate(530 452)'); $('env').firstChild.classList.remove('pulse');
+  await say('zugong', '晚上睡覺壓在枕頭下，平平安安又長一歲。這叫「壓歲錢」。');
+}
+
+/* ---------- 拍照 → 回到現在 ---------- */
+async function shoot() {
+  steps(7); const r = run; pose = 'down';
+  await scene(yardBg() + stuck, zugongArt({ x: 318, y: 588, s: 1.05 }) + zumaArt({ x: 442, y: 588, s: 1.02 }) + jiArt({ x: 190, y: 600, s: 1.05 }) + `<g id="spot">${kidArt(g, { x: 616, y: 600, s: 1.05 })}</g>`);
+  await say('cam', '來來來，拍張照！難得照相館帶相機來，大家都站到門口。');
+  const i = await choose('cam', '小朋友，你想怎麼站？', ['立正站好', '雙手舉高', '手放前面'], false);
+  pose = ['down', 'up', 'front'][i]; $('spot').innerHTML = kidArt(g, { x: 616, y: 600, s: 1.05, pose });
+  if (i === 1) await say('zuma', '哈哈，這孩子高興得像要飛起來了！');
+  for (const n of ['三', '二', '一']) { bubble('cam', `不要動喔，${n}！`); await wait(950); if (!alive(r)) return never; }
+  tone([1800, 900], .05, 'square', .08); $('veil').style.transition = 'none'; $('veil').classList.add('on'); await wait(130); if (!alive(r)) return never;
+  $('stage').classList.add('old'); $('veil').style.transition = ''; $('veil').classList.remove('on'); bubble('tell', '咔嚓！'); await wait(1900); if (!alive(r)) return never;
+  bubble('tell', '畫面停住了，顏色慢慢不見……');  await wait(1700); if (!alive(r)) return never;
+  $('veil').classList.add('on'); await wait(600); if (!alive(r)) return never; $('stage').classList.remove('old');
+  await scene(nowBg(), nowFront(true) + `<rect width="800" height="640" fill="#3b2620" opacity=".45"/><g id="back" style="transform-origin:400px 316px;transform:scale(1.95);transition:transform 1.6s ease-out">${smallPhoto(photoArt(g, pose), 'photo')}</g>`, false);
+  await wait(60); if (!alive(r)) return never; $('back').style.transform = 'none'; await wait(1500); if (!alive(r)) return never;
+  await say('me', '等一下，照片裡糊糊的那個小朋友，是我！');
+  await say('gong', '咦，真的變清楚了！那年有個小朋友來幫忙貼春聯、磨米、顧火，原來就是你啊。');
+  await say('me', '阿公，那旁邊的阿吉是誰？');
+  await say('gong', '哈哈，你看他臉上的痣，再看看我。小時候，大家都叫我阿吉。');
+  await say('mom', '以前煮飯要燒柴，現在瓦斯爐一轉就有火。可是圍在一起吃飯，還是一樣呢。');
+  await choose('gong', '你也過了一次以前的年，想在照片上寫什麼嗎？', ['寫在照片上']);
+}
+
+/* ---------- 留念 ---------- */
+const cv = $('cv'), cx2 = cv.getContext('2d'); let base, stickers = [], stickImg = {};
+const svgImg = (inner, w, h, vb) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}" font-family="'LXGW WenKai TC','BiauKai','DFKai-SB','Kaiti TC',serif">${inner}</svg>`); });
+async function makePhoto() {
+  const i = await svgImg(photoArt(g, pose), 920, 736, '0 0 800 640'), c = document.createElement('canvas'); c.width = 920; c.height = 736;
+  const x = c.getContext('2d'); x.drawImage(i, 0, 0, 920, 736);
+  const d = x.getImageData(0, 0, 920, 736), a = d.data;
+  for (let k = 0; k < a.length; k += 4) { const l = (a[k] * .3 + a[k + 1] * .59 + a[k + 2] * .11) + Math.random() * 14 - 7; a[k] = l * .94 + 20; a[k + 1] = l * .89 + 14; a[k + 2] = l * .78 + 8; }
+  x.putImageData(d, 0, 0); base = c;
+}
+function paintCard() {
+  cx2.fillStyle = '#fffaf0'; cx2.fillRect(0, 0, 1000, 980); cx2.drawImage(base, 40, 40);
+  cx2.fillStyle = INK; cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+  const t = $('words').value.replace(/\s+/g, ' ').trim(), size = 44, per = 20; cx2.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  const ls = []; for (let i = 0, a = [...t]; i < a.length; i += per) ls.push(a.slice(i, i + per).join(''));
+  ls.forEach((l, i) => cx2.fillText(l, 500, (ls.length > 1 ? 822 : 850) + i * 56, 920));
+  cx2.font = `26px ${getComputedStyle(document.body).fontFamily}`; cx2.fillStyle = '#7a5b48';
+  const d = new Date(); cx2.fillText(`${g.name || '小朋友'}的過年　${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`, 500, 938);
+  for (const s of stickers) { cx2.save(); cx2.translate(s.x, s.y); cx2.rotate(s.r); cx2.drawImage(stickImg[s.k], -75, -75, 150, 150); cx2.restore(); }
+}
+async function keepsake() {
+  const r = run; stickers = []; $('words').value = ''; $('mic-msg').textContent = ''; window.speechSynthesis?.cancel();
+  await makePhoto(); for (const k in STICK) stickImg[k] ||= await svgImg(STICK[k], 200, 200, '0 0 100 100');
+  if (!alive(r)) return never;
+  paintCard(); $('make').hidden = false; $('make').scrollTop = 0;
+}
+$('stk').innerHTML = Object.keys(STICK).map(k => `<button data-k="${k}" aria-label="貼上${k}"><svg viewBox="0 0 100 100">${STICK[k]}</svg></button>`).join('');
+$('stk').onclick = e => { const b = e.target.closest('button'); if (!b || stickers.length >= 8) return; const n = stickers.length; stickers.push({ k: b.dataset.k, x: 130 + (n * 247) % 740, y: 130 + (n % 3) * 60, r: (n % 3 - 1) * .16 }); tone([660], .1); paintCard(); };
+$('b-undo').onclick = () => { stickers.pop(); paintCard(); };
+$('words').oninput = paintCard;
+$('quick').innerHTML = ['原來以前煮飯要燒柴。', '我會貼春聯了！', '以前的年好忙，也好熱鬧。'].map(t => `<button>${t}</button>`).join('');
+$('quick').onclick = e => { if (e.target.tagName === 'BUTTON') { $('words').value = e.target.textContent; paintCard(); } };
+if (!SR) $('b-mic').hidden = true;
+$('b-mic').onclick = async () => { $('mic-msg').textContent = '我在聽，請說……'; const h = await listen(); if (h.err) $('mic-msg').textContent = h.err + '也可以用打字的。'; else { $('mic-msg').textContent = '寫好了，可以再改。'; $('words').value = h.text.slice(0, 40); paintCard(); } };
+{
+  let cur = null, off = [0, 0]; const p = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * 1000 / b.width, (e.clientY - b.top) * 980 / b.height]; };
+  cv.addEventListener('pointerdown', e => { const [x, y] = p(e); cur = [...stickers].reverse().find(s => Math.hypot(s.x - x, s.y - y) < 85); if (cur) { off = [cur.x - x, cur.y - y]; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', e => { if (!cur) return; const [x, y] = p(e); cur.x = Math.max(40, Math.min(960, x + off[0])); cur.y = Math.max(40, Math.min(940, y + off[1])); paintCard(); });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => cur = null);
+}
+function download(src, n) { const a = document.createElement('a'); a.href = src; a.download = n; document.body.append(a); a.click(); a.remove(); }
+function ask(text, labels, img) {
+  $('ask-t').textContent = text; $('ask-img').hidden = !img; if (img) $('ask-img').src = img; $('ask').hidden = false;
+  return new Promise(ok => { $('ask-b').replaceChildren(...labels.map((l, i) => { const b = document.createElement('button'); b.textContent = l; if (!i) b.className = 'main'; b.onclick = () => { $('ask').hidden = true; ok(i); }; return b; })); $('ask-b').firstChild.focus(); });
+}
+$('b-save').onclick = async () => {
+  const src = cv.toDataURL('image/jpeg', .85), all = store.get('album', []); all.unshift({ src, who: g.name, at: Date.now(), day: '過年' });
+  const ok = store.set('album', all.slice(0, 12)); good();
+  const i = await ask(ok ? '收進相簿了！照片只存在這台裝置裡，記得下載一份帶回家。如果按了沒反應，長按照片也可以存。' : '這台裝置存不下照片，請一定要現在下載。如果按了沒反應，長按照片也可以存。', ['下載照片', '等一下再說'], src);
+  if (i === 0) download(src, '老照片裡的過年.jpg');
+  $('make').hidden = true; goHome(); album();
+};
+
+/* ---------- 相簿、首頁 ---------- */
+function album() {
+  const all = store.get('album', []);
+  $('pics').innerHTML = all.map((p, i) => `<div><img src="${esc(p.src)}" alt="${esc(p.who || '小朋友')}的過年照片"><button data-i="${i}">下載這張</button></div>`).join('')
+    + (all.length ? '' : '<div class="no">過年<br>玩一次，就會有第一張照片</div>');
+  $('album').hidden = false;
+}
+$('pics').onclick = e => { const i = e.target.dataset?.i; if (i !== undefined) download(store.get('album', [])[i].src, `老照片裡的過年-${+i + 1}.jpg`); };
+$('b-close').onclick = () => { $('album').hidden = true; };
+$('b-album').onclick = album;
+function looks() {
+  $('looks').innerHTML = LOOKS.map((l, i) => `<button data-i="${i}" aria-pressed="${i === g.look}" aria-label="樣子 ${i + 1}"><svg viewBox="-70 -232 140 150">${person({ x: 0, y: 0, kid: true, ...l, s: 1 }).replace('id=""', '')}</svg></button>`).join('');
+  document.querySelectorAll('#looks svg').forEach(s => s.setAttribute('viewBox', '-66 -222 132 140'));
+}
+$('looks').onclick = e => { const b = e.target.closest('button'); if (b) { g.look = +b.dataset.i; store.set('look', g.look); looks(); } };
+$('nick').value = g.name;
+$('b-swap').onclick = async () => {
+  if (await ask('換下一個小朋友玩，會清掉這台裝置裡的名字和相簿。照片都下載好了嗎？', ['先不要', '下載好了，換人玩']) === 1) { store.clear(); g.name = ''; g.look = 0; muted = false; showMute(); $('nick').value = ''; looks(); }
+};
+function goHome() { run++; rec?.abort?.(); window.speechSynthesis?.cancel(); $('stage').classList.remove('old'); $('veil').classList.remove('on'); $('make').hidden = true; $('home').hidden = false; fg.innerHTML = bg.innerHTML = ''; }
+$('b-home').onclick = async () => { if (await ask('要回首頁嗎？這一次會從頭開始。', ['繼續玩', '回首頁']) === 1) goHome(); };
+$('b-start').onclick = async () => {
+  g.name = $('nick').value.trim(); store.set('name', g.name); run++; $('home').hidden = true;
+  tone([523], .05, 'sine', .01);
+  await present(); await couplets(); await mill(); await stove(); await feast(); await wishes(); await shoot(); await keepsake();
+};
+looks();
+$('cover-art').innerHTML = `<g style="filter:grayscale(1) sepia(.35)">${photoArt(null)}</g>`;
+}
+</script>
+</body>
+</html>
